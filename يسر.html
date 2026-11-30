@@ -1,0 +1,2870 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="يُسر - منصة ذكية لدعم ذوي عسر القراءة (الدسلكسيا) بالذكاء الاصطناعي و OCR والقراءة الصوتية والأنشطة والألعاب التفاعلية">
+    <meta name="theme-color" content="#FFECB3">
+    <title>يُسر | التعلم أصبح أسهل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+    <style>
+        /* ================= [CSS-01] المتغيرات ونظام الألوان ================= */
+        :root {
+            --bg: #FFFBEB;
+            --card: #FFFFFF;
+            --header: #FFECB3;
+            --border: #FFE0B2;
+            --text: #2D1B0E;
+            --muted: #5D4037;
+            --accent: #FF8F00;
+            --accent-dark: #E65100;
+            --green: #2E7D32;
+            --radius: 16px;
+            --radius-lg: 22px;
+            --font-size: 18px;
+            --letter-spacing: 0px;
+            --line-height: 1.9;
+            --max-width: 1200px;
+            --shadow: 0 6px 20px rgba(62, 39, 35, .08);
+            --nav-h: 72px;
+        }
+
+        /* ================= [CSS-02] Reset وإمكانية الوصول ================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Cairo', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: var(--font-size);
+            letter-spacing: var(--letter-spacing);
+            line-height: var(--line-height);
+            width: 100%;
+            min-height: 100dvh;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        input, textarea, select {
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--accent-dark);
+            outline-offset: 3px;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -100px;
+            right: 12px;
+            z-index: 250;
+            background: #2D1B0E;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .skip-link:focus {
+            top: 12px;
+        }
+
+        /* ================= [CSS-03] التخطيط العام ================= */
+        .app {
+            width: 100%;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            flex: 1;
+            padding: 18px 16px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom));
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn .25s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: none; }
+        }
+
+        .section-title {
+            font-size: 1.35rem;
+            margin: 22px 0 12px;
+        }
+
+        .page-head {
+            margin-bottom: 14px;
+        }
+
+        .page-head h2 {
+            font-size: 1.6rem;
+            line-height: 1.4;
+        }
+
+        .page-head p {
+            color: var(--muted);
+            font-size: .95rem;
+        }
+
+        .muted { color: var(--muted); }
+        .small { font-size: .85rem; }
+        .accent { color: var(--accent-dark); }
+
+        /* ================= [CSS-04] الهيدر ================= */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 236, 179, .96);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--border);
+            width: 100%;
+        }
+
+        .header-inner {
+            width: 100%;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 16px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: none;
+            border: none;
+            text-align: right;
+        }
+
+        .logo-icon {
+            font-size: 1.8rem;
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .logo-title {
+            font-size: 1.4rem;
+            font-weight: 900;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .logo-subtitle {
+            display: block;
+            font-size: .75rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .top-nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .top-nav button {
+            background: #fff;
+            border: 2px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: background .2s, border-color .2s;
+        }
+
+        .top-nav button:hover, .top-nav button.active-top {
+            background: #FFE0B2;
+            border-color: var(--accent);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .points {
+            background: #fff;
+            border: 2px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .btn-icon {
+            background: #fff;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-weight: 700;
+        }
+
+        .btn-settings {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent-dark);
+        }
+
+        /* ================= [CSS-05] الصفحة الرئيسية ================= */
+        .hero {
+            background: linear-gradient(135deg, #FFECB3, #FFE082);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.5rem, 5vw, 2.35rem);
+            line-height: 1.3;
+        }
+
+        .hero-sub {
+            color: #3E2723;
+            margin: 10px 0 16px;
+            max-width: 68ch;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .hero-stats > div {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .info-box {
+            background: #fff;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            margin-top: 22px;
+        }
+
+        .info-box ul {
+            list-style: none;
+            display: grid;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        /* ================= [CSS-06] القوائم والكروت ================= */
+        .grid-menu {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .menu-card {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: center;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform .15s, border-color .2s;
+        }
+
+        .menu-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .menu-card:active {
+            transform: scale(.97);
+        }
+
+        .menu-card .emoji {
+            font-size: 2.1rem;
+        }
+
+        .menu-card.featured {
+            background: linear-gradient(135deg, #FFF8E1, #FFE0B2);
+            border-color: var(--accent);
+        }
+
+        .grid-letters, .grid-numbers, .grid-activities {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .letter-card, .number-card, .activity-card {
+            background: #fff;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 10px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: center;
+            transition: transform .15s;
+        }
+
+        .letter-card:active, .number-card:active, .activity-card:active {
+            transform: scale(.97);
+        }
+
+        .letter-card .big {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: var(--accent-dark);
+            line-height: 1;
+        }
+
+        .number-card .big {
+            font-size: 2.6rem;
+            font-weight: 900;
+            color: var(--green);
+        }
+
+        .activity-card .emoji {
+            font-size: 2.4rem;
+        }
+
+        .chip {
+            background: #FFF8E1;
+            border: 2px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .chip.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent-dark);
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        .letter-detail {
+            background: #fff;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        .letter-detail .big {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--accent-dark);
+        }
+
+        /* ================= [CSS-07] العب مع يُسر + الألعاب الأربعة ================= */
+        .play-hub-card {
+            background: linear-gradient(135deg, #FFFDF7, #FFF3E0);
+            border: 3px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 26px 18px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .play-hub-title {
+            font-size: clamp(1.35rem, 4vw, 1.9rem);
+            font-weight: 900;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .play-hub-sub {
+            color: var(--muted);
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .play-category-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 14px;
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 600px) {
+            .play-category-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .play-cat-btn {
+            background: #fff;
+            border: 3px solid var(--border);
+            border-radius: 22px;
+            padding: 22px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+            transition: transform .18s, border-color .2s, background .2s;
+        }
+
+        .play-cat-btn:hover {
+            border-color: var(--accent-dark);
+            background: #FFF8E1;
+            transform: translateY(-4px);
+        }
+
+        .play-cat-btn:active {
+            transform: scale(.96);
+        }
+
+        .play-cat-btn .cat-icon {
+            font-size: 3.1rem;
+            line-height: 1;
+        }
+
+        .play-cat-btn .cat-name {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--accent-dark);
+        }
+
+        .play-cat-btn .cat-desc {
+            font-size: .86rem;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .play-arena, .game-box {
+            background: #fff;
+            border: 3px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .game-box {
+            border-width: 2px;
+            margin-top: 14px;
+        }
+
+        .arena-top, .game-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .game-top {
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .arena-stats {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .game-badge {
+            background: #FFF3E0;
+            border: 2px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: .88rem;
+            font-weight: 800;
+        }
+
+        .yusr-prompt-box {
+            background: linear-gradient(135deg, #FFF8E1, #FFECB3);
+            border: 2px solid var(--accent);
+            border-radius: 18px;
+            padding: 16px;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .yusr-prompt-text {
+            font-size: clamp(1.3rem, 4vw, 1.75rem);
+            font-weight: 900;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .game-prompt {
+            font-size: 1.45rem;
+            font-weight: 800;
+            margin: 12px 0;
+            color: var(--text);
+        }
+
+        .game-visual {
+            font-size: 2.5rem;
+            letter-spacing: 3px;
+            margin: 12px 0;
+            font-weight: 900;
+            color: var(--accent-dark);
+            line-height: 1.5;
+        }
+
+        .arena-choices, .game-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            max-width: 720px;
+            margin: 16px auto 0;
+        }
+
+        @media (min-width: 640px) {
+            .arena-choices.cols-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .choice-tile, .game-opt-btn {
+            background: #FFFDF7;
+            border: 3px solid var(--border);
+            border-radius: 20px;
+            padding: 20px 12px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: var(--text);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .05);
+            transition: transform .15s, background .2s, border-color .2s;
+        }
+
+        .game-opt-btn {
+            background: #FFF8E1;
+            border-width: 2px;
+            border-radius: var(--radius);
+            padding: 16px;
+            min-height: auto;
+            font-size: 1.3rem;
+            font-weight: 800;
+            box-shadow: none;
+        }
+
+        .choice-tile:hover:not(:disabled), .game-opt-btn:hover:not(:disabled) {
+            background: #FFF3E0;
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .choice-tile:active:not(:disabled), .game-opt-btn:active:not(:disabled) {
+            transform: scale(.96);
+        }
+
+        .choice-tile .tile-big {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1.1;
+            color: var(--accent-dark);
+        }
+
+        .choice-tile .tile-label {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .choice-tile.correct, .game-opt-btn.correct {
+            background: #E8F5E9;
+            border-color: var(--green);
+            color: var(--green);
+            animation: popCelebrate .45s ease;
+        }
+
+        .choice-tile.correct .tile-big {
+            color: var(--green);
+        }
+
+        .choice-tile.wrong, .game-opt-btn.wrong {
+            background: #FFEBEE;
+            border-color: #C62828;
+            color: #C62828;
+            opacity: .75;
+            animation: shakeTile .35s ease;
+        }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+            max-width: 640px;
+            margin-inline: auto;
+        }
+
+        .mem-card {
+            background: #FFF8E1;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 8px;
+            min-height: 92px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.15rem;
+            color: var(--text);
+        }
+
+        .mem-card.revealed {
+            background: #fff;
+            border-color: var(--accent);
+        }
+
+        .mem-card.matched {
+            background: #E8F5E9;
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        @keyframes popCelebrate {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shakeTile {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .arena-feedback, .game-feedback {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 900;
+            min-height: 34px;
+            margin-top: 16px;
+        }
+
+        /* ================= [CSS-08] احتفال البلالين والنجوم ================= */
+        .balloon-stage {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .balloon-item {
+            position: absolute;
+            bottom: -110px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: floatBalloonUp var(--dur, 2.6s) ease-out forwards;
+            will-change: transform, opacity;
+        }
+
+        .balloon-body {
+            width: var(--size, 58px);
+            height: calc(var(--size, 58px) * 1.18);
+            background: var(--b-color, #FF5252);
+            border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+            box-shadow: inset -8px -10px 16px rgba(0,0,0,.14), inset 6px 6px 12px rgba(255,255,255,.45);
+            position: relative;
+            display: grid;
+            place-items: center;
+            font-size: 1.3rem;
+        }
+
+        .balloon-body::after {
+            content: '';
+            position: absolute;
+            bottom: -7px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-bottom: 9px solid var(--b-color, #FF5252);
+        }
+
+        .balloon-string {
+            width: 2px;
+            height: 46px;
+            background: rgba(93, 64, 55, .45);
+        }
+
+        .confetti-spark {
+            position: absolute;
+            font-size: 1.8rem;
+            animation: sparkBurst 1.3s ease-out forwards;
+        }
+
+        @keyframes floatBalloonUp {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-55vh) translateX(var(--sway, 18px)) rotate(6deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-118vh) translateX(calc(var(--sway, 18px) * -1)) rotate(-6deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes sparkBurst {
+            0% { transform: scale(.3) translateY(0); opacity: 1; }
+            60% { transform: scale(1.25) translateY(-45px); opacity: 1; }
+            100% { transform: scale(.9) translateY(-90px); opacity: 0; }
+        }
+
+        /* ================= [CSS-09] Bottom Nav & Drawer ================= */
+        .bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 60;
+            width: 100%;
+            background: rgba(255, 251, 235, .98);
+            border-top: 2px solid var(--border);
+            padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 2px;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 6px 2px;
+            border-radius: 12px;
+            min-width: 0;
+            color: var(--text);
+        }
+
+        .nav-item span {
+            font-size: 1.35rem;
+            line-height: 1;
+        }
+
+        .nav-item small {
+            font-size: .68rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .nav-item.active {
+            background: #FFE0B2;
+            color: var(--accent-dark);
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .5);
+            z-index: 70;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 80;
+            width: min(92vw, 400px);
+            max-width: 100vw;
+            background: var(--bg);
+            border-left: 2px solid var(--border);
+            padding: 18px;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform .3s cubic-bezier(.16, 1, .3, 1);
+            visibility: hidden;
+        }
+
+        .drawer.open {
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        .drawer-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .drawer-body {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .drawer-body fieldset {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-weight: 700;
+        }
+
+        .field input, .field select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: #fff;
+        }
+
+        .check {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            font-weight: 700;
+        }
+
+        /* ================= [CSS-10] النماذج و OCR و الشات و التقرير ================= */
+        .btn-primary {
+            background: var(--accent-dark);
+            color: #fff;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-weight: 800;
+        }
+
+        .btn-secondary {
+            background: #fff;
+            border: 2px solid var(--border);
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .btn-ghost {
+            background: #FFF3E0;
+            border: 2px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .btn-primary.full { width: 100%; }
+        .row { display: flex; align-items: center; }
+        .row.gap { gap: 10px; }
+        .row.wrap { flex-wrap: wrap; }
+
+        textarea, input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            background: #fff;
+        }
+
+        .upload-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 24px;
+            border: 2px dashed #FFB74D;
+            border-radius: 16px;
+            background: #fff;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .ocr-box {
+            background: #fff;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .ocr-preview img {
+            width: 100%;
+            max-height: 320px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: #000;
+        }
+
+        .ocr-status {
+            background: #FFF8E1;
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+
+        .ocr-result {
+            white-space: pre-wrap;
+            background: #FFFBEB;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            min-height: 80px;
+            font-weight: 600;
+        }
+
+        .speaking-banner {
+            background: #FFF3E0;
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-top: 10px;
+            font-weight: 700;
+            color: var(--accent-dark);
+        }
+
+        .tip { color: var(--muted); font-size: .9rem; }
+
+        .chat-box {
+            background: #fff;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 420px;
+            overflow: auto;
+        }
+
+        .msg {
+            padding: 12px 14px;
+            border-radius: 14px;
+            max-width: 85%;
+            line-height: 1.6;
+        }
+
+        .msg.bot { background: #FFF3E0; align-self: flex-start; }
+        .msg.user { background: var(--accent-dark); color: #fff; align-self: flex-end; }
+
+        .chat-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .chat-form input { flex: 1; }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-card b { font-size: 1.6rem; }
+
+        .report-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .report-list li {
+            background: #fff;
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 12px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: calc(var(--nav-h) + 18px);
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #2D1B0E;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: .25s;
+            z-index: 100;
+            max-width: 92vw;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ================= [CSS-11] Accessibility + Responsive ================= */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        body.high-contrast {
+            --bg: #FFFDE7;
+            --text: #000;
+            --border: #000;
+        }
+
+        body.dyslexia-font {
+            font-family: 'Comic Sans MS', 'Cairo', sans-serif;
+            letter-spacing: .8px;
+            word-spacing: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .top-nav { display: none; }
+            .points-label, .hide-sm { display: none; }
+        }
+
+        @media (min-width: 481px) and (max-width: 767px) {
+            .grid-menu, .grid-letters, .grid-numbers, .grid-activities, .report-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 768px) {
+            .app { padding: 22px 24px 28px; }
+            .grid-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .grid-letters, .grid-numbers, .grid-activities { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .report-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .bottom-nav { display: none; }
+        }
+
+        @media (min-width: 1024px) {
+            .grid-letters, .grid-numbers, .grid-activities { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+            .report-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+            .hero { padding: 32px; }
+        }
+
+        /* ================= [CSS-12] رسالة الترحيب ================= */
+        .welcome-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 10, 5, .75);
+            backdrop-filter: blur(6px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .3s;
+        }
+
+        .welcome-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .welcome-card {
+            background: #fff;
+            border: 3px solid var(--border);
+            border-radius: 24px;
+            padding: 26px 22px;
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+            transform: translateY(20px) scale(.96);
+            transition: transform .3s cubic-bezier(.16, 1, .3, 1);
+        }
+
+        .welcome-overlay.show .welcome-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .welcome-card .welcome-icon { font-size: 3.5rem; line-height: 1; }
+        .welcome-card h2 { font-size: 1.5rem; line-height: 1.4; margin: 12px 0 10px; }
+        .welcome-card p { color: #3E2723; font-weight: 600; line-height: 2; }
+        .welcome-btn { margin-top: 18px; width: 100%; font-size: 1.1rem; padding: 14px; }
+    </style>
+</head>
+
+<body>
+    <!-- حاوية البلالين الاحتفالية -->
+    <div id="balloonStage" class="balloon-stage" aria-hidden="true"></div>
+
+    <!-- رسالة الترحيب -->
+    <div id="welcomeOverlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+        <div class="welcome-card">
+            <div class="welcome-icon">🌱</div>
+            <h2 id="welcomeTitle">أهلاً بيكم في يُسر</h2>
+            <p>وشكراً لكم ونتمنى لكم تجربة مميزة ✨</p>
+            <button class="btn-primary welcome-btn" onclick="Yusr.closeWelcome()" aria-label="ابدأ التجربة">ابدأ التجربة 🚀</button>
+        </div>
+    </div>
+
+    <a href="#main" class="skip-link">تخطي إلى المحتوى الرئيسي</a>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-inner">
+            <button class="logo" onclick="Yusr.go('home')" aria-label="يُسر - الرئيسية">
+                <span class="logo-icon">🌱</span>
+                <span>
+                    <span class="logo-title">يُـسـر</span>
+                    <span class="logo-subtitle">التعلم الذكي لذوي الدسلكسيا</span>
+                </span>
+            </button>
+            <nav class="top-nav" aria-label="التنقل العلوي">
+                <button data-top="home" class="active-top" onclick="Yusr.go('home')">الرئيسية</button>
+                <button data-top="play" onclick="Yusr.go('play')">العب مع يُسر 🎈</button>
+                <button data-top="games" onclick="Yusr.go('games')">ألعاب 🎯</button>
+                <button data-top="photo" onclick="Yusr.go('photo')">صوّر واقرأ 📸</button>
+                <button data-top="ask" onclick="Yusr.go('ask')">اسأل يُسر 🤖</button>
+                <button data-top="report" onclick="Yusr.go('report')">تقرير 📊</button>
+            </nav>
+            <div class="header-actions">
+                <span class="points">⭐ <b id="pointsVal">0</b> <span class="points-label">نقطة</span></span>
+                <button class="btn-icon btn-settings" onclick="Yusr.openSettings()" aria-label="فتح الإعدادات">⚙️ <span class="hide-sm">الإعدادات</span></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main id="main" class="app">
+        <!-- HOME -->
+        <section id="page-home" class="page active">
+            <div class="hero">
+                <h1>أهلاً بيك في <span class="accent">يُـسـر</span> 👋</h1>
+                <p class="hero-sub">منصة تفاعلية مدعومة بالذكاء الاصطناعي لدعم ذوي عسر القراءة (الدسلكسيا) وصعوبات التعلم عبر القراءة الصوتية التكيفية، التعرف الضوئي على النصوص (OCR)، والتدريب البصري السمعي والألعاب التفاعلية.</p>
+                <div class="hero-cta">
+                    <button class="btn-primary" onclick="Yusr.go('play')">العب مع يُسر 🎈</button>
+                    <button class="btn-secondary" onclick="Yusr.go('games')">ألعاب 🎯</button>
+                    <button class="btn-secondary" onclick="Yusr.go('letters')">حروف عربي وإنجليزي 🔤</button>
+                    <button class="btn-secondary" onclick="Yusr.go('numbers')">أرقام عربي وإنجليزي 🔢</button>
+                </div>
+                <div class="hero-stats">
+                    <div><b>28 + 26</b><span>حرف عربي وإنجليزي</span></div>
+                    <div><b>20 × 2</b><span>رقم عربي وإنجليزي</span></div>
+                    <div><b>70+</b><span>نشاط</span></div>
+                    <div><b>4</b><span>ألعاب</span></div>
+                </div>
+            </div>
+
+            <h2 class="section-title">اختار هتتعلم إيه النهاردة؟</h2>
+            <div class="grid-menu">
+                <button class="menu-card featured" onclick="Yusr.go('play')">
+                    <span class="emoji">🎈</span>
+                    <b>العب مع يُسر</b>
+                    <small>اختار حروف أو أرقام عربي وإنجليزي أو حيوانات</small>
+                </button>
+                <button class="menu-card" onclick="Yusr.go('games')">
+                    <span class="emoji">🎯</span>
+                    <b>الألعاب</b>
+                    <small>اسمع، أكمل، عدّ، وطابق (عربي وإنجليزي)</small>
+                </button>
+                <button class="menu-card" onclick="Yusr.go('letters')">
+                    <span class="emoji">🔤</span>
+                    <b>الحروف (عربي / English)</b>
+                    <small>الحروف العربية والإنجليزية بالصوت والتهجئة</small>
+                </button>
+                <button class="menu-card" onclick="Yusr.go('numbers')">
+                    <span class="emoji">🔢</span>
+                    <b>الأرقام (عربي / English)</b>
+                    <small>من 1 لـ 20 بالعربي والإنجليزي</small>
+                </button>
+                <button class="menu-card" onclick="Yusr.go('photo')">
+                    <span class="emoji">📸</span>
+                    <b>صوّر واقرأ</b>
+                    <small>صوّر أي ورقة ونحولها لصوت بالذكاء الاصطناعي</small>
+                </button>
+                <button class="menu-card" onclick="Yusr.go('write')">
+                    <span class="emoji">✍️</span>
+                    <b>اكتب واقرأ</b>
+                    <small>اكتب أي جملة ونسمعها لك بوضوح</small>
+                </button>
+                <button class="menu-card" onclick="Yusr.go('activities')">
+                    <span class="emoji">🦁</span>
+                    <b>أنشطة بصرية</b>
+                    <small>حيوانات وطيور ونباتات وفضاء وجسم الإنسان</small>
+                </button>
+                <button class="menu-card" onclick="Yusr.go('ask')">
+                    <span class="emoji">🤖</span>
+                    <b>اسأل يُسر</b>
+                    <small>المساعد التعليمي الذكي</small>
+                </button>
+            </div>
+
+            <div class="info-box">
+                <h3>ليه يُسر مصمم خصيصاً لذوي الدسلكسيا؟</h3>
+                <ul>
+                    <li>🎧 <b>ربط السمع بالبصر (Multisensory Learning)</b> - ينطق يُسر اسم الحرف أو الرقم أو الحيوان فيضغط الطفل عليه مع تعزيز بصري وصوتي فوري</li>
+                    <li>📸 <b>ذكاء اصطناعي للقراءة (AI OCR + TTS)</b> - استخراج النصوص العربية والإنجليزية من الصور وتحويلها لقراءة صوتية متكيفة السرعة والنبرة</li>
+                    <li>🎯 <b>ألعاب تفاعلية متنوعة</b> - اسمع واختار، كمل الحرف الناقص، عدّ واختر الرقم، ومطابقة الذاكرة بالعربي والإنجليزي</li>
+                    <li>♿ <b>سهولة وصول شاملة</b> - تحكم كامل في حجم الخط، تباعد الحروف، خط مريح لعسر القراءة، وتباين عالٍ</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- LETTERS (عربي وإنجليزي) -->
+        <section id="page-letters" class="page">
+            <div class="page-head">
+                <h2 id="lettersPageTitle">الحروف العربية 🔤</h2>
+                <p id="lettersPageDesc">دوس على أي حرف عشان تسمعه وتشوف كلمة عليه أو تسمع تهجئته</p>
+            </div>
+            <div class="filter-row">
+                <button class="chip active" id="langArLettersBtn" onclick="Yusr.switchLetterLang('ar', this)">🇸🇦 الحروف العربية</button>
+                <button class="chip" id="langEnLettersBtn" onclick="Yusr.switchLetterLang('en', this)">🇺🇸 English Letters (A–Z)</button>
+            </div>
+            <div id="letterSubFilters" class="filter-row">
+                <button class="chip active" onclick="Yusr.filterLetters('all',this)">الكل</button>
+                <button class="chip" onclick="Yusr.filterLetters('easy',this)">سهلة</button>
+                <button class="chip" onclick="Yusr.filterLetters('hard',this)">متشابهة (ب ت ث)</button>
+            </div>
+            <div id="lettersGrid" class="grid-letters"></div>
+            <div class="letter-detail" id="letterDetail">
+                <p class="muted">اختار حرف من فوق 👆</p>
+            </div>
+        </section>
+
+        <!-- NUMBERS (عربي وإنجليزي) -->
+        <section id="page-numbers" class="page">
+            <div class="page-head">
+                <h2 id="numbersPageTitle">الأرقام العربية 🔢</h2>
+                <p id="numbersPageDesc">من 1 لـ 20 بالعربي المشكّل والإنجليزي</p>
+            </div>
+            <div class="filter-row">
+                <button class="chip active" id="langArNumbersBtn" onclick="Yusr.switchNumberLang('ar', this)">🇸🇦 الأرقام العربية</button>
+                <button class="chip" id="langEnNumbersBtn" onclick="Yusr.switchNumberLang('en', this)">🇺🇸 English Numbers (1–20)</button>
+            </div>
+            <div id="numbersGrid" class="grid-numbers"></div>
+        </section>
+
+        <!-- PLAY WITH YUSR (العب مع يُسر) -->
+        <section id="page-play" class="page">
+            <div class="page-head">
+                <h2>العب مع يُسر 🎈</h2>
+                <p>تدريب سمعي وبصري تفاعلي: اسمع يُسر، واضغط على الاختيار الصحيح واحتفل بالبلالين!</p>
+            </div>
+            <div id="playWithYusrContainer"></div>
+        </section>
+
+        <!-- GAMES (الألعاب الأربعة - عربي وإنجليزي) -->
+        <section id="page-games" class="page">
+            <div class="page-head">
+                <h2>ألعاب يُسر التفاعلية 🎯</h2>
+                <p>العب وتدرب على الحروف والكلمات والأرقام والذاكرة بالعربي والإنجليزي بدون ضغط</p>
+            </div>
+            <div class="filter-row" id="gameLangTabs">
+                <button class="chip active" id="gameLangAr" onclick="Yusr.setGameLang('ar', this)">🇸🇦 عربي</button>
+                <button class="chip" id="gameLangEn" onclick="Yusr.setGameLang('en', this)">🇺🇸 English</button>
+            </div>
+            <div class="filter-row" id="gameTabs">
+                <button class="chip active" onclick="Yusr.startGame('listen', this)">🎧 اسمع واختار</button>
+                <button class="chip" onclick="Yusr.startGame('missing', this)">✏️ كمل الحرف الناقص</button>
+                <button class="chip" onclick="Yusr.startGame('count', this)">🔢 عدّ واختر الرقم</button>
+                <button class="chip" onclick="Yusr.startGame('memory', this)">🃏 مطابقة الذاكرة</button>
+            </div>
+            <div id="gameArea" class="game-box"></div>
+        </section>
+
+        <!-- PHOTO OCR -->
+        <section id="page-photo" class="page">
+            <div class="page-head">
+                <h2>صوّر واقرأ 📸</h2>
+                <p>صوّر ورقة أو كتاب، وهنحول الصورة لنص بالذكاء الاصطناعي ونقراها لك بصوت واضح</p>
+            </div>
+            <div class="ocr-box">
+                <label class="upload-area" for="ocrInput">
+                    <span style="font-size:3rem">📷</span>
+                    <b>دوس هنا وصوّر أو اختار صورة</b>
+                    <small>JPG / PNG - عربي أو إنجليزي</small>
+                    <input type="file" id="ocrInput" accept="image/*" capture="environment" hidden>
+                </label>
+                <div id="ocrPreview" class="ocr-preview" hidden><img id="ocrImg" alt="معاينة الصورة"></div>
+                <div id="ocrStatus" class="ocr-status">لسه مفيش صورة</div>
+                <div id="ocrResult" class="ocr-result"></div>
+                <div class="row gap wrap">
+                    <button class="btn-primary" onclick="Yusr.speakOCR()">🔊 اقرأ النص</button>
+                    <button class="btn-ghost" onclick="Yusr.stopSpeak()">⏹️ إيقاف الصوت</button>
+                    <button class="btn-secondary" onclick="Yusr.copyOCR()">📋 انسخ</button>
+                    <button class="btn-ghost" onclick="Yusr.clearOCR()">مسح</button>
+                </div>
+                <p class="tip">💡 نصيحة: صوّر في نور كويس وخلي الكلام واضح</p>
+            </div>
+        </section>
+
+        <!-- WRITE -->
+        <section id="page-write" class="page">
+            <div class="page-head">
+                <h2>اكتب واقرأ ✍️</h2>
+                <p>اكتب أي جملة وهنقراها لك بوضوح وبالسرعة التي تناسبك</p>
+            </div>
+            <textarea id="writeInput" rows="4" placeholder="اكتب هنا... مثال: أنا بحب المدرسة أو I love school"></textarea>
+            <div class="row gap wrap" style="margin-top:12px">
+                <button class="btn-primary" onclick="Yusr.speakWrite()">🔊 اقرأ اللي كتبته</button>
+                <button class="btn-ghost" onclick="Yusr.stopSpeak()">⏹️ إيقاف</button>
+                <button class="btn-secondary" onclick="Yusr.clearWrite()">مسح</button>
+                <label class="chip">التكرار <input type="number" id="repeatWrite" min="1" max="10" value="1" style="width:56px"></label>
+            </div>
+            <div id="speakingLive" class="speaking-banner" hidden></div>
+            <div style="margin-top:12px">
+                <p class="muted">جرّب دوس على مثال:</p>
+                <div class="row gap wrap" style="margin-top:8px">
+                    <button class="chip" onclick="Yusr.setWrite('أنا بطل وشاطر')">أنا بطل وشاطر</button>
+                    <button class="chip" onclick="Yusr.setWrite('المدرسة جميلة')">المدرسة جميلة</button>
+                    <button class="chip" onclick="Yusr.setWrite('I am smart and happy')">I am smart and happy</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ACTIVITIES -->
+        <section id="page-activities" class="page">
+            <div class="page-head">
+                <h2>أنشطة بصرية 🎮</h2>
+                <p>اتعلم بالصورة والصوت - دوس على أي كارت واسمع اسمه</p>
+            </div>
+            <div class="filter-row" id="activityTabs"></div>
+            <div id="activitiesGrid" class="grid-activities"></div>
+        </section>
+
+        <!-- ASK -->
+        <section id="page-ask" class="page">
+            <div class="page-head">
+                <h2>اسأل يُسر 🤖</h2>
+                <p>المساعد التعليمي الذكي للإجابة عن الحروف، التمييز البصري، والواجبات والألعاب</p>
+            </div>
+            <div class="chat-box" id="chatBox">
+                <div class="msg bot">أهلاً بيك! أنا يُسر 🤖<br>عايز تتعلم حرف إيه النهاردة (عربي أو إنجليزي) أو نلعب سوا؟</div>
+            </div>
+            <form class="chat-form" onsubmit="Yusr.ask(event)">
+                <input id="askInput" type="text" placeholder="اكتب سؤالك هنا..." autocomplete="off">
+                <button type="submit" class="btn-primary">ابعت ➤</button>
+            </form>
+            <div class="row gap wrap" style="margin-top:10px">
+                <p class="muted">جرّب:</p>
+                <button class="chip" onclick="Yusr.quickAsk('عايز اتعلم حرف الألف')">حرف الألف</button>
+                <button class="chip" onclick="Yusr.quickAsk('عايز اتعلم حروف انجليزي')">حروف إنجليزي</button>
+                <button class="chip" onclick="Yusr.quickAsk('ازاي افرق بين ب و ت و ث؟')">ب و ت و ث</button>
+                <button class="chip" onclick="Yusr.quickAsk('عايز لعبة')">ألعاب 🎯</button>
+            </div>
+        </section>
+
+        <!-- REPORT -->
+        <section id="page-report" class="page">
+            <div class="page-head">
+                <h2>تقرير التقدم والنتائج الأولية 📊</h2>
+                <p>رصد آلي لمؤشرات التفاعل، دقة التمييز السمعي البصري، والمهارات المكتسبة</p>
+            </div>
+            <div class="report-grid">
+                <div class="stat-card"><b id="rPoints">0</b><span>نقطة</span></div>
+                <div class="stat-card"><b id="rLetters">0</b><span>حرف</span></div>
+                <div class="stat-card"><b id="rNumbers">0</b><span>رقم</span></div>
+                <div class="stat-card"><b id="rActivities">0</b><span>إجابة / نشاط</span></div>
+                <div class="stat-card"><b id="rOCR">0</b><span>صورة اتقرت</span></div>
+                <div class="stat-card"><b id="rAccuracy">100%</b><span>دقة التمييز</span></div>
+            </div>
+            <div class="row gap wrap" style="margin-bottom:12px">
+                <button class="btn-secondary" onclick="Yusr.copyReportSummary()">📋 نسخ ملخص التقرير</button>
+                <button class="btn-ghost" onclick="Yusr.resetReport()">تصفير التقرير</button>
+            </div>
+            <h3>سجل الأنشطة التفاعلية</h3>
+            <ul id="reportList" class="report-list"></ul>
+        </section>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+        <button data-nav="home" class="nav-item active" onclick="Yusr.go('home')"><span>🏠</span><small>الرئيسية</small></button>
+        <button data-nav="play" class="nav-item" onclick="Yusr.go('play')"><span>🎈</span><small>العب</small></button>
+        <button data-nav="games" class="nav-item" onclick="Yusr.go('games')"><span>🎯</span><small>ألعاب</small></button>
+        <button data-nav="letters" class="nav-item" onclick="Yusr.go('letters')"><span>🔤</span><small>حروف</small></button>
+        <button data-nav="photo" class="nav-item" onclick="Yusr.go('photo')"><span>📸</span><small>صوّر</small></button>
+        <button data-nav="activities" class="nav-item" onclick="Yusr.go('activities')"><span>🦁</span><small>أنشطة</small></button>
+        <button data-nav="report" class="nav-item" onclick="Yusr.go('report')"><span>📊</span><small>تقرير</small></button>
+    </nav>
+
+    <!-- SETTINGS DRAWER -->
+    <div id="settingsOverlay" class="overlay" onclick="Yusr.closeSettings()"></div>
+    <aside id="settingsDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
+        <div class="drawer-head">
+            <h3 id="settingsTitle">الإعدادات ⚙️</h3>
+            <button class="btn-icon" onclick="Yusr.closeSettings()" aria-label="إغلاق الإعدادات">✕</button>
+        </div>
+        <div class="drawer-body">
+            <fieldset>
+                <legend>اللهجة والنطق</legend>
+                <label><input type="radio" name="dialect" value="eg" checked> 🇪🇬 عربي / مصري</label>
+                <label><input type="radio" name="dialect" value="kw"> 🇰🇼 كويتي</label>
+            </fieldset>
+            <label class="field">سرعة الصوت <span id="speedVal">1x</span>
+                <input type="range" id="speedRange" min="0.5" max="1.5" step="0.1" value="1">
+            </label>
+            <label class="field">نبرة الصوت <span id="pitchVal">1</span>
+                <input type="range" id="pitchRange" min="0.5" max="1.5" step="0.1" value="1">
+            </label>
+            <label class="field">تكرار القراءة
+                <input type="number" id="repeatRange" min="1" max="10" value="1">
+            </label>
+            <label class="field">حجم الخط
+                <input type="range" id="fontRange" min="14" max="24" step="1" value="18">
+            </label>
+            <label class="field">تباعد الحروف <span id="spacingVal">0px</span>
+                <input type="range" id="spacingRange" min="0" max="4" step="0.5" value="0">
+            </label>
+            <label class="check"><input type="checkbox" id="dyslexiaFont"> خط مريح لعسر القراءة</label>
+            <label class="check"><input type="checkbox" id="highContrast"> تباين عالي</label>
+            <button class="btn-primary full" onclick="Yusr.saveSettings()">حفظ الإعدادات ✓</button>
+            <p class="muted small">جميع الإعدادات تُحفظ محلياً على جهازك لخصوصية تامة.</p>
+        </div>
+    </aside>
+
+    <div id="toast" class="toast" role="status"></div>
+
+    <script>
+        const Yusr = (() => {
+            /* ============ [JS-01] البيانات (عربي + إنجليزي) ============ */
+            const LETTERS = [
+                {char: 'أ', name: 'حَرْفُ الأَلِف', word: 'أَسَدٌ', ex: 'أَ سَدٌ', cat: 'easy'},
+                {char: 'ب', name: 'حَرْفُ البَاء', word: 'بَطَّةٌ', ex: 'بَطَّةٌ', cat: 'hard'},
+                {char: 'ت', name: 'حَرْفُ التَّاء', word: 'تُفَّاحٌ', ex: 'تُفَّاحٌ', cat: 'hard'},
+                {char: 'ث', name: 'حَرْفُ الثَّاء', word: 'ثَعْلَبٌ', ex: 'ثَعْلَبٌ', cat: 'hard'},
+                {char: 'ج', name: 'حَرْفُ الجِيم', word: 'جَمَلٌ', ex: 'جَمَلٌ', cat: 'easy'},
+                {char: 'ح', name: 'حَرْفُ الحَاء', word: 'حِصَانٌ', ex: 'حِصَانٌ', cat: 'easy'},
+                {char: 'خ', name: 'حَرْفُ الخَاء', word: 'خَرُوفٌ', ex: 'خَرُوفٌ', cat: 'easy'},
+                {char: 'د', name: 'حَرْفُ الدَّال', word: 'دُبٌّ', ex: 'دُبٌّ', cat: 'easy'},
+                {char: 'ذ', name: 'حَرْفُ الذَّال', word: 'ذُرَةٌ', ex: 'ذُرَةٌ', cat: 'hard'},
+                {char: 'ر', name: 'حَرْفُ الرَّاء', word: 'رَجُلٌ', ex: 'رَجُلٌ', cat: 'easy'},
+                {char: 'ز', name: 'حَرْفُ الزَّاي', word: 'زَرَافَةٌ', ex: 'زَرَافَةٌ', cat: 'easy'},
+                {char: 'س', name: 'حَرْفُ السِّين', word: 'سَمَكَةٌ', ex: 'سَمَكَةٌ', cat: 'hard'},
+                {char: 'ش', name: 'حَرْفُ الشِّين', word: 'شَمْسٌ', ex: 'شَمْسٌ', cat: 'easy'},
+                {char: 'ص', name: 'حَرْفُ الصَّاد', word: 'صَقْرٌ', ex: 'صَقْرٌ', cat: 'hard'},
+                {char: 'ض', name: 'حَرْفُ الضَّاد', word: 'ضِفْدَعٌ', ex: 'ضِفْدَعٌ', cat: 'hard'},
+                {char: 'ط', name: 'حَرْفُ الطَّاء', word: 'طَيَّارَةٌ', ex: 'طَيَّارَةٌ', cat: 'easy'},
+                {char: 'ظ', name: 'حَرْفُ الظَّاء', word: 'ظَبْيٌ', ex: 'ظَبْيٌ', cat: 'hard'},
+                {char: 'ع', name: 'حَرْفُ العَيْن', word: 'عَيْنٌ', ex: 'عَيْنٌ', cat: 'easy'},
+                {char: 'غ', name: 'حَرْفُ الغَيْن', word: 'غَزَالٌ', ex: 'غَزَالٌ', cat: 'easy'},
+                {char: 'ف', name: 'حَرْفُ الفَاء', word: 'فَرَاشَةٌ', ex: 'فَرَاشَةٌ', cat: 'easy'},
+                {char: 'ق', name: 'حَرْفُ القَاف', word: 'قَمَرٌ', ex: 'قَمَرٌ', cat: 'easy'},
+                {char: 'ك', name: 'حَرْفُ الكَاف', word: 'كِتَابٌ', ex: 'كِتَابٌ', cat: 'easy'},
+                {char: 'ل', name: 'حَرْفُ اللَّام', word: 'لَيْمُونٌ', ex: 'لَيْمُونٌ', cat: 'easy'},
+                {char: 'م', name: 'حَرْفُ المِيم', word: 'مَدْرَسَةٌ', ex: 'مَدْرَسَةٌ', cat: 'easy'},
+                {char: 'ن', name: 'حَرْفُ النُّون', word: 'نَجْمَةٌ', ex: 'نَجْمَةٌ', cat: 'easy'},
+                {char: 'ه', name: 'حَرْفُ الهَاء', word: 'هِلَالٌ', ex: 'هِلَالٌ', cat: 'easy'},
+                {char: 'و', name: 'حَرْفُ الوَاو', word: 'وَرْدَةٌ', ex: 'وَرْدَةٌ', cat: 'easy'},
+                {char: 'ي', name: 'حَرْفُ اليَاء', word: 'يَدٌ', ex: 'يَدٌ', cat: 'easy'}
+            ];
+
+            const EN_LETTERS = [
+                {char: 'A', lower: 'a', name: 'Letter A', word: 'Apple', arWord: 'تفاحة', cat: 'vowel'},
+                {char: 'B', lower: 'b', name: 'Letter B', word: 'Ball', arWord: 'كرة', cat: 'similar'},
+                {char: 'C', lower: 'c', name: 'Letter C', word: 'Cat', arWord: 'قطة', cat: 'consonant'},
+                {char: 'D', lower: 'd', name: 'Letter D', word: 'Dog', arWord: 'كلب', cat: 'similar'},
+                {char: 'E', lower: 'e', name: 'Letter E', word: 'Elephant', arWord: 'فيل', cat: 'vowel'},
+                {char: 'F', lower: 'f', name: 'Letter F', word: 'Fish', arWord: 'سمكة', cat: 'consonant'},
+                {char: 'G', lower: 'g', name: 'Letter G', word: 'Goat', arWord: 'عنزة', cat: 'consonant'},
+                {char: 'H', lower: 'h', name: 'Letter H', word: 'Hat', arWord: 'قبعة', cat: 'consonant'},
+                {char: 'I', lower: 'i', name: 'Letter I', word: 'Igloo', arWord: 'كوخ جليدي', cat: 'vowel'},
+                {char: 'J', lower: 'j', name: 'Letter J', word: 'Juice', arWord: 'عصير', cat: 'consonant'},
+                {char: 'K', lower: 'k', name: 'Letter K', word: 'Key', arWord: 'مفتاح', cat: 'consonant'},
+                {char: 'L', lower: 'l', name: 'Letter L', word: 'Lion', arWord: 'أسد', cat: 'consonant'},
+                {char: 'M', lower: 'm', name: 'Letter M', word: 'Moon', arWord: 'قمر', cat: 'consonant'},
+                {char: 'N', lower: 'n', name: 'Letter N', word: 'Nose', arWord: 'أنف', cat: 'consonant'},
+                {char: 'O', lower: 'o', name: 'Letter O', word: 'Orange', arWord: 'برتقالة', cat: 'vowel'},
+                {char: 'P', lower: 'p', name: 'Letter P', word: 'Pen', arWord: 'قلم', cat: 'similar'},
+                {char: 'Q', lower: 'q', name: 'Letter Q', word: 'Queen', arWord: 'ملكة', cat: 'similar'},
+                {char: 'R', lower: 'r', name: 'Letter R', word: 'Rabbit', arWord: 'أرنب', cat: 'consonant'},
+                {char: 'S', lower: 's', name: 'Letter S', word: 'Sun', arWord: 'شمس', cat: 'consonant'},
+                {char: 'T', lower: 't', name: 'Letter T', word: 'Tree', arWord: 'شجرة', cat: 'consonant'},
+                {char: 'U', lower: 'u', name: 'Letter U', word: 'Umbrella', arWord: 'شمسية', cat: 'vowel'},
+                {char: 'V', lower: 'v', name: 'Letter V', word: 'Van', arWord: 'شاحنة', cat: 'consonant'},
+                {char: 'W', lower: 'w', name: 'Letter W', word: 'Water', arWord: 'ماء', cat: 'consonant'},
+                {char: 'X', lower: 'x', name: 'Letter X', word: 'Box', arWord: 'صندوق', cat: 'consonant'},
+                {char: 'Y', lower: 'y', name: 'Letter Y', word: 'Yo-yo', arWord: 'يويو', cat: 'consonant'},
+                {char: 'Z', lower: 'z', name: 'Letter Z', word: 'Zebra', arWord: 'حمار وحشي', cat: 'consonant'}
+            ];
+
+            const NUMBERS = [
+                {n: 1, ar: 'وَاحِدٌ', en: 'One'}, {n: 2, ar: 'اِثْنَانِ', en: 'Two'}, {n: 3, ar: 'ثَلَاثَةٌ', en: 'Three'},
+                {n: 4, ar: 'أَرْبَعَةٌ', en: 'Four'}, {n: 5, ar: 'خَمْسَةٌ', en: 'Five'}, {n: 6, ar: 'سِتَّةٌ', en: 'Six'},
+                {n: 7, ar: 'سَبْعَةٌ', en: 'Seven'}, {n: 8, ar: 'ثَمَانِيَةٌ', en: 'Eight'}, {n: 9, ar: 'تِسْعَةٌ', en: 'Nine'},
+                {n: 10, ar: 'عَشَرَةٌ', en: 'Ten'}, {n: 11, ar: 'أَحَدَ عَشَرَ', en: 'Eleven'}, {n: 12, ar: 'اِثْنَا عَشَرَ', en: 'Twelve'},
+                {n: 13, ar: 'ثَلَاثَةَ عَشَرَ', en: 'Thirteen'}, {n: 14, ar: 'أَرْبَعَةَ عَشَرَ', en: 'Fourteen'}, {n: 15, ar: 'خَمْسَةَ عَشَرَ', en: 'Fifteen'},
+                {n: 16, ar: 'سِتَّةَ عَشَرَ', en: 'Sixteen'}, {n: 17, ar: 'سَبْعَةَ عَشَرَ', en: 'Seventeen'}, {n: 18, ar: 'ثَمَانِيَةَ عَشَرَ', en: 'Eighteen'},
+                {n: 19, ar: 'تِسْعَةَ عَشَرَ', en: 'Nineteen'}, {n: 20, ar: 'عِشْرُونَ', en: 'Twenty'}
+            ];
+
+            const ACTIVITIES = {
+                animals: [
+                    {name: 'أَسَدٌ', en: 'Lion', emoji: '🦁', desc: 'مَلِكُ الغَابَةِ'},
+                    {name: 'فِيلٌ', en: 'Elephant', emoji: '🐘', desc: 'كَبِيرٌ وَوَدُودٌ'},
+                    {name: 'قِطَّةٌ', en: 'Cat', emoji: '🐱', desc: 'تُحِبُّ النَّوْمَ'},
+                    {name: 'كَلْبٌ', en: 'Dog', emoji: '🐶', desc: 'صَدِيقٌ وَفِيٌّ'},
+                    {name: 'حِصَانٌ', en: 'Horse', emoji: '🐴', desc: 'سَرِيعٌ وَقَوِيٌّ'},
+                    {name: 'أَرْنَبٌ', en: 'Rabbit', emoji: '🐰', desc: 'يُحِبُّ الجَزَرَ'},
+                    {name: 'زَرَافَةٌ', en: 'Giraffe', emoji: '🦒', desc: 'رَقَبَتُهَا طَوِيلَةٌ'},
+                    {name: 'قِرْدٌ', en: 'Monkey', emoji: '🐵', desc: 'يُحِبُّ المَوْزَ'},
+                    {name: 'دُبٌّ', en: 'Bear', emoji: '🐻', desc: 'يُحِبُّ العَسَلَ'},
+                    {name: 'بَقَرَةٌ', en: 'Cow', emoji: '🐄', desc: 'تُعْطِينَا لَبَنًا'}
+                ],
+                birds: [
+                    {name: 'عُصْفُورٌ', en: 'Bird', emoji: '🐦', desc: 'صَوْتُهُ جَمِيلٌ'},
+                    {name: 'بَطَّةٌ', en: 'Duck', emoji: '🦆', desc: 'تَعُومُ فِي المَاءِ'},
+                    {name: 'بُومَةٌ', en: 'Owl', emoji: '🦉', desc: 'تَرَى فِي اللَّيْلِ'},
+                    {name: 'دِيكٌ', en: 'Rooster', emoji: '🐓', desc: 'يُوقِظُنَا صَبَاحًا'},
+                    {name: 'حَمَامَةٌ', en: 'Dove', emoji: '🕊️', desc: 'رَمْزُ السَّلَامِ'},
+                    {name: 'نَسْرٌ', en: 'Eagle', emoji: '🦅', desc: 'يَطِيرُ عَالِيًا'},
+                    {name: 'بَبَّغَاءٌ', en: 'Parrot', emoji: '🦜', desc: 'يُقَلِّدُ الكَلَامَ'},
+                    {name: 'بِطْرِيقٌ', en: 'Penguin', emoji: '🐧', desc: 'يَعِيشُ فِي الجَلِيدِ'},
+                    {name: 'طَاوُوسٌ', en: 'Peacock', emoji: '🦚', desc: 'رِيشُهُ مُلَوَّنٌ'},
+                    {name: 'غُرَابٌ', en: 'Crow', emoji: '🐦‍⬛', desc: 'ذَكِيٌّ جِدًّا'}
+                ],
+                plants: [
+                    {name: 'وَرْدَةٌ', en: 'Rose', emoji: '🌹', desc: 'رَائِحَتُهَا جَمِيلَةٌ'},
+                    {name: 'شَجَرَةٌ', en: 'Tree', emoji: '🌳', desc: 'تُعْطِينَا ظِلًّا'},
+                    {name: 'تُفَّاحَةٌ', en: 'Apple', emoji: '🍎', desc: 'صِحِّيَّةٌ وَلَذِيذَةٌ'},
+                    {name: 'مَوْزٌ', en: 'Banana', emoji: '🍌', desc: 'أَصْفَرُ وَلَذِيذٌ'},
+                    {name: 'عِنَبٌ', en: 'Grapes', emoji: '🍇', desc: 'حُلْوٌ وَطَرِيٌّ'},
+                    {name: 'بُرْتُقَالٌ', en: 'Orange', emoji: '🍊', desc: 'غَنِيٌّ بِفِيتَامِين سِي'},
+                    {name: 'فَرَاوِلَةٌ', en: 'Strawberry', emoji: '🍓', desc: 'حَمْرَاءُ وَحُلْوَةٌ'},
+                    {name: 'ذُرَةٌ', en: 'Corn', emoji: '🌽', desc: 'صَفْرَاءُ وَلَذِيذَةٌ'},
+                    {name: 'صَبَّارٌ', en: 'Cactus', emoji: '🌵', desc: 'يَعِيشُ فِي الصَّحْرَاءِ'},
+                    {name: 'نَعْنَاعٌ', en: 'Mint', emoji: '🌿', desc: 'رَائِحَتُهُ مُنْعِشَةٌ'}
+                ],
+                space: [
+                    {name: 'شَمْسٌ', en: 'Sun', emoji: '☀️', desc: 'تُعْطِينَا نُورًا وَدِفْئًا'},
+                    {name: 'قَمَرٌ', en: 'Moon', emoji: '🌙', desc: 'يَظْهَرُ فِي اللَّيْلِ'},
+                    {name: 'نَجْمَةٌ', en: 'Star', emoji: '⭐', desc: 'تَلْمَعُ فِي السَّمَاءِ'},
+                    {name: 'أَرْضٌ', en: 'Earth', emoji: '🌍', desc: 'كَوْكَبُنَا الجَمِيلُ'},
+                    {name: 'صَارُوخٌ', en: 'Rocket', emoji: '🚀', desc: 'يَطِيرُ إِلَى الفَضَاءِ'},
+                    {name: 'رَائِدُ فَضَاءٍ', en: 'Astronaut', emoji: '👨‍🚀', desc: 'يَسْتَكْشِفُ الفَضَاءَ'},
+                    {name: 'تِلِسْكُوبٌ', en: 'Telescope', emoji: '🔭', desc: 'نَرَى بِهِ النُّجُومَ'},
+                    {name: 'مُذْنَبٌ', en: 'Comet', emoji: '☄️', desc: 'جِرْمٌ مُضِيءٌ'},
+                    {name: 'مَجَرَّةٌ', en: 'Galaxy', emoji: '🌌', desc: 'تَضُمُّ مَلَايِينَ النُّجُومِ'},
+                    {name: 'مِرِّيخٌ', en: 'Mars', emoji: '🪐', desc: 'كَوْكَبٌ أَحْمَرُ'}
+                ],
+                body: [
+                    {name: 'عَيْنٌ', en: 'Eye', emoji: '👁️', desc: 'نُبْصِرُ بِهَا'},
+                    {name: 'أُذُنٌ', en: 'Ear', emoji: '👂', desc: 'نَسْمَعُ بِهَا'},
+                    {name: 'أَنْفٌ', en: 'Nose', emoji: '👃', desc: 'نَشُمُّ بِهِ'},
+                    {name: 'فَمٌ', en: 'Mouth', emoji: '👄', desc: 'نَتَكَلَّمُ بِهِ'},
+                    {name: 'يَدٌ', en: 'Hand', emoji: '✋', desc: 'نَكْتُبُ بِهَا'},
+                    {name: 'رِجْلٌ', en: 'Leg', emoji: '🦶', desc: 'نَمْشِي بِهَا'},
+                    {name: 'قَلْبٌ', en: 'Heart', emoji: '❤️', desc: 'يَنْبِضُ فِي جَسَدِكَ'},
+                    {name: 'أَسْنَانٌ', en: 'Teeth', emoji: '🦷', desc: 'نُحَافِظُ عَلَى نَظَافَتِهَا'},
+                    {name: 'شَعْرٌ', en: 'Hair', emoji: '💇', desc: 'يُغَطِّي الرَّأْسَ'},
+                    {name: 'مُخٌّ', en: 'Brain', emoji: '🧠', desc: 'نُفَكِّرُ بِهِ'}
+                ],
+                senses: [
+                    {name: 'بَصَرٌ', en: 'Sight', emoji: '👀', desc: 'نَرَى بِهِ الأَلْوَانَ'},
+                    {name: 'سَمْعٌ', en: 'Hearing', emoji: '👂', desc: 'نَسْمَعُ بِهِ الأَصْوَاتَ'},
+                    {name: 'شَمٌّ', en: 'Smell', emoji: '👃', desc: 'نَشُمُّ بِهِ الرَّوَائِحَ'},
+                    {name: 'تَذَوُّقٌ', en: 'Taste', emoji: '👅', desc: 'نَعْرِفُ بِهِ الطَّعْمَ'},
+                    {name: 'لَمْسٌ', en: 'Touch', emoji: '✋', desc: 'نَشْعُرُ بِهِ بِالمَلْمَسِ'},
+                    {name: 'تَوَازُنٌ', en: 'Balance', emoji: '🧘', desc: 'يُحَافِظُ عَلَى ثَبَاتِنَا'},
+                    {name: 'حَرَارَةٌ', en: 'Heat', emoji: '🌡️', desc: 'نَشْعُرُ بِهَا بِالحَرِّ وَالبَرْدِ'},
+                    {name: 'أَلَمٌ', en: 'Pain', emoji: '🩹', desc: 'إِشَارَةٌ تَنْبِيهٍ لِلْجِسْمِ'},
+                    {name: 'جُوعٌ', en: 'Hunger', emoji: '🍽️', desc: 'حَاجَةُ الجِسْمِ لِلطَّعَامِ'},
+                    {name: 'عَطَشٌ', en: 'Thirst', emoji: '💧', desc: 'حَاجَةُ الجِسْمِ لِلْمَاءِ'}
+                ],
+                limbs: [
+                    {name: 'ذِرَاعٌ', en: 'Arm', emoji: '💪', desc: 'قَوِيٌّ وَمَرِنٌ'},
+                    {name: 'سَاقٌ', en: 'Leg', emoji: '🦵', desc: 'نَرْكُضُ بِهَا'},
+                    {name: 'كَفٌّ', en: 'Palm', emoji: '🤚', desc: 'نُسَلِّمُ بِهَا'},
+                    {name: 'إِصْبَعٌ', en: 'Finger', emoji: '☝️', desc: 'نُشِيرُ بِهِ'},
+                    {name: 'كَتِفٌ', en: 'Shoulder', emoji: '🤷', desc: 'أَعْلَى الذِّرَاعِ'},
+                    {name: 'رُكْبَةٌ', en: 'Knee', emoji: '🦵', desc: 'مِفْصَلٌ فِي السَّاقِ'},
+                    {name: 'كُوعٌ', en: 'Elbow', emoji: '💪', desc: 'مِفْصَلٌ فِي الذِّرَاعِ'},
+                    {name: 'قَدَمٌ', en: 'Foot', emoji: '🦶', desc: 'نَقِفُ عَلَيْهَا'},
+                    {name: 'أَظَافِرُ', en: 'Nails', emoji: '💅', desc: 'نَقُصُّهَا بَانْتِظَامٍ'},
+                    {name: 'مِعْصَمٌ', en: 'Wrist', emoji: '⌚', desc: 'مَوْضِعُ السَّاعَةِ'}
+                ]
+            };
+
+            const MISSING_WORDS = [
+                {full: 'أَسَدٌ', display: 'أَ _ دٌ', missing: 'س', emoji: '🦁', opts: ['س', 'ب', 'ت', 'ن']},
+                {full: 'قَمَرٌ', display: 'قَ _ رٌ', missing: 'م', emoji: '🌙', opts: ['م', 'ل', 'ف', 'ك']},
+                {full: 'شَمْسٌ', display: 'شَ _ سٌ', missing: 'م', emoji: '☀️', opts: ['م', 'ر', 'ح', 'ص']},
+                {full: 'بَطَّةٌ', display: '_ َطَّةٌ', missing: 'ب', emoji: '🦆', opts: ['ب', 'ت', 'ث', 'ج']},
+                {full: 'كِتَابٌ', display: 'كِ _َابٌ', missing: 'ت', emoji: '📖', opts: ['ت', 'ب', 'ث', 'د']},
+                {full: 'وَرْدَةٌ', display: '_ َ رْدَةٌ', missing: 'و', emoji: '🌹', opts: ['و', 'ر', 'ز', 'ي']}
+            ];
+
+            const EN_MISSING_WORDS = [
+                {full: 'Cat', display: 'C _ t', missing: 'A', emoji: '🐱', opts: ['A', 'E', 'O', 'U']},
+                {full: 'Sun', display: 'S _ n', missing: 'U', emoji: '☀️', opts: ['U', 'A', 'I', 'E']},
+                {full: 'Dog', display: 'D _ g', missing: 'O', emoji: '🐶', opts: ['O', 'A', 'E', 'I']},
+                {full: 'Ball', display: '_ all', missing: 'B', emoji: '⚽', opts: ['B', 'D', 'P', 'T']},
+                {full: 'Tree', display: 'Tr _ e', missing: 'E', emoji: '🌳', opts: ['E', 'A', 'O', 'U']},
+                {full: 'Fish', display: 'F _ sh', missing: 'I', emoji: '🐟', opts: ['I', 'A', 'O', 'U']}
+            ];
+
+            /* ============ [JS-02] الحالة والتخزين ============ */
+            const KEY = 'yusr_merged_v2';
+            let state = {
+                points: 0, letters: 0, numbers: 0, activities: 0, wrongAttempts: 0, ocr: 0, today: 0, log: [],
+                settings: {dialect: 'eg', speed: 1, pitch: 1, repeat: 1, font: 18, spacing: 0, dyslexia: false, contrast: false}
+            };
+            try {
+                const s = localStorage.getItem(KEY);
+                if (s) {
+                    const parsed = JSON.parse(s);
+                    state = {...state, ...parsed, settings: {...state.settings, ...(parsed.settings || {})}};
+                }
+            } catch (e) {}
+
+            function save() {
+                try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+                updateReportUI();
+            }
+
+            function addPoints(n, label) {
+                state.points += n;
+                state.today += 1;
+                state.log.unshift({label, time: new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'})});
+                state.log = state.log.slice(0, 25);
+                save();
+                showToast(`+${n} نقطة 🎉 ${label}`);
+            }
+
+            /* ============ [JS-03] النطق الصوتي وضبط اللهجة واللغات ============ */
+            function formatDialectText(text, dialect) {
+                if (!text) return '';
+                if (dialect === 'kw') {
+                    return text
+                        .replace(/ده حرف/g, 'هَذَا حَرْفُ')
+                        .replace(/زي كلمة/g, 'مِثْلُ كَلِمَةِ')
+                        .replace(/عايز/g, 'تَبِي')
+                        .replace(/تحب تلعب في إيه؟/g, 'شِنُو تَحِبُّ تَلْعَبُ فِيه؟')
+                        .replace(/اضغط على/g, 'اِضْغَطْ عَلَى')
+                        .replace(/برافو عليك! إجابة صحيحة/g, 'بْرَافُو عَلَيْكَ! إِجَابَةٌ صَحِيحَةٌ')
+                        .replace(/ممتاز/g, 'مُمْتَازٌ')
+                        .replace(/حاول مرة تانية/g, 'حَاوِلْ مَرَّةً ثَانِيَةً');
+                }
+                return text;
+            }
+
+            function cleanOCRText(raw) {
+                return (raw || '')
+                    .replace(/[^\u0600-\u06FFa-zA-Z0-9\s.,،؟!:\n-]/g, ' ')
+                    .replace(/[ \t]+/g, ' ')
+                    .replace(/\n{3,}/g, '\n\n')
+                    .trim();
+            }
+
+            function setSpeakingBanner(text) {
+                const el = document.getElementById('speakingLive');
+                if (!el) return;
+                if (text) {
+                    el.hidden = false;
+                    el.textContent = `🔊 جاري القراءة: ${text.slice(0, 90)}${text.length > 90 ? '...' : ''}`;
+                } else {
+                    el.hidden = true;
+                    el.textContent = '';
+                }
+            }
+
+            function stopSpeak() {
+                if ('speechSynthesis' in window) {
+                    try { window.speechSynthesis.cancel(); } catch (e) {}
+                }
+                setSpeakingBanner('');
+            }
+
+            function speak(text, repeat = 1, langOverride = null) {
+                if (!('speechSynthesis' in window)) return;
+                stopSpeak();
+                const s = state.settings;
+                const isEn = langOverride && langOverride.toLowerCase().startsWith('en');
+                const targetLang = langOverride || (s.dialect === 'kw' ? 'ar-KW' : 'ar-EG');
+                const spokenText = isEn ? text : formatDialectText(text, s.dialect);
+
+                const vs = window.speechSynthesis.getVoices();
+                let v = null;
+                if (isEn) {
+                    v =
+                        vs.find(voice => voice.lang.toLowerCase().startsWith('en-us')) ||
+                        vs.find(voice => voice.lang.toLowerCase().startsWith('en-gb')) ||
+                        vs.find(voice => voice.lang.toLowerCase().startsWith('en')) ||
+                        vs[0];
+                } else {
+                    v =
+                        vs.find(voice => voice.lang.toLowerCase().replace('_', '-') === targetLang.toLowerCase()) ||
+                        vs.find(voice => voice.lang.toLowerCase().startsWith('ar-')) ||
+                        vs.find(voice => voice.lang.toLowerCase().includes('ar')) ||
+                        vs[0];
+                }
+
+                setSpeakingBanner(spokenText);
+
+                for (let i = 0; i < repeat; i++) {
+                    const u = new SpeechSynthesisUtterance(spokenText);
+                    u.lang = targetLang;
+                    u.rate = s.speed;
+                    u.pitch = s.pitch;
+                    if (v) u.voice = v;
+                    if (i === repeat - 1) {
+                        u.onend = () => setSpeakingBanner('');
+                        u.onerror = () => setSpeakingBanner('');
+                    }
+                    window.speechSynthesis.speak(u);
+                }
+            }
+
+            /* ============ [JS-04] التنقل ============ */
+            function go(page) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                const el = document.getElementById('page-' + page);
+                if (el) el.classList.add('active');
+
+                document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === page));
+                document.querySelectorAll('.top-nav button').forEach(b => b.classList.toggle('active-top', b.dataset.top === page));
+
+                window.scrollTo({top: 0, behavior: 'smooth'});
+                if (page === 'report') updateReportUI();
+                if (page === 'activities' && !window._actInit) {
+                    renderActivities('animals');
+                    window._actInit = true;
+                }
+                if (page === 'play') {
+                    renderPlayHub();
+                }
+                if (page === 'games' && !window._gameInit) {
+                    startGame('listen');
+                    window._gameInit = true;
+                }
+            }
+
+            /* ============ [JS-05] الحروف والأرقام (عربي وإنجليزي) والأنشطة ============ */
+            let currentLetterLang = 'ar';
+            let currentNumberLang = 'ar';
+
+            function switchLetterLang(lang, btn) {
+                currentLetterLang = lang;
+                document.getElementById('langArLettersBtn')?.classList.toggle('active', lang === 'ar');
+                document.getElementById('langEnLettersBtn')?.classList.toggle('active', lang === 'en');
+
+                const titleEl = document.getElementById('lettersPageTitle');
+                const descEl = document.getElementById('lettersPageDesc');
+                const subFilters = document.getElementById('letterSubFilters');
+
+                if (lang === 'en') {
+                    if (titleEl) titleEl.textContent = 'English Letters (A–Z) 🔤';
+                    if (descEl) descEl.textContent = 'Tap any letter to hear its English pronunciation, example word, and spelling';
+                    if (subFilters) {
+                        subFilters.innerHTML = `
+                            <button class="chip active" onclick="Yusr.filterEnLetters('all',this)">All (26)</button>
+                            <button class="chip" onclick="Yusr.filterEnLetters('vowel',this)">Vowels (A,E,I,O,U)</button>
+                            <button class="chip" onclick="Yusr.filterEnLetters('similar',this)">Similar (b d p q)</button>
+                        `;
+                    }
+                    renderEnLetters('all');
+                } else {
+                    if (titleEl) titleEl.textContent = 'الحروف العربية 🔤';
+                    if (descEl) descEl.textContent = 'دوس على أي حرف عشان تسمعه وتشوف كلمة عليه أو تسمع تهجئته';
+                    if (subFilters) {
+                        subFilters.innerHTML = `
+                            <button class="chip active" onclick="Yusr.filterLetters('all',this)">الكل</button>
+                            <button class="chip" onclick="Yusr.filterLetters('easy',this)">سهلة</button>
+                            <button class="chip" onclick="Yusr.filterLetters('hard',this)">متشابهة (ب ت ث)</button>
+                        `;
+                    }
+                    renderLetters('all');
+                }
+                document.getElementById('letterDetail').innerHTML = '<p class="muted">اختار حرف من فوق 👆</p>';
+            }
+
+            function renderLetters(filter = 'all') {
+                const grid = document.getElementById('lettersGrid');
+                const list = LETTERS.filter(l => filter === 'all' ? true : l.cat === filter);
+                grid.innerHTML = list.map(l => `
+                    <button class="letter-card" onclick="Yusr.playLetter('${l.char}','${l.word}','${l.ex}')">
+                        <span class="big">${l.char}</span>
+                        <b>${l.word}</b>
+                        <small class="muted">${l.ex}</small>
+                        <span class="chip">🔊 اسمع</span>
+                    </button>
+                `).join('');
+            }
+
+            function filterLetters(f, btn) {
+                document.querySelectorAll('#letterSubFilters .chip').forEach(c => c.classList.remove('active'));
+                if (btn) btn.classList.add('active');
+                renderLetters(f);
+            }
+
+            function renderEnLetters(filter = 'all') {
+                const grid = document.getElementById('lettersGrid');
+                const list = EN_LETTERS.filter(l => filter === 'all' ? true : l.cat === filter);
+                grid.innerHTML = list.map(l => `
+                    <button class="letter-card" onclick="Yusr.playEnLetter('${l.char}','${l.lower}','${l.word}','${l.arWord}')">
+                        <span class="big" dir="ltr">${l.char} ${l.lower}</span>
+                        <b dir="ltr">${l.word}</b>
+                        <small class="muted">${l.arWord}</small>
+                        <span class="chip">🔊 Listen</span>
+                    </button>
+                `).join('');
+            }
+
+            function filterEnLetters(f, btn) {
+                document.querySelectorAll('#letterSubFilters .chip').forEach(c => c.classList.remove('active'));
+                if (btn) btn.classList.add('active');
+                renderEnLetters(f);
+            }
+
+            function playLetter(char, word, ex) {
+                const s = state.settings;
+                const txt = s.dialect === 'kw' ? `هَذَا حَرْفُ ${char}، مِثْلُ كَلِمَةِ ${word}` : `ده حرف ${char}، زي كلمة ${word}`;
+                speak(txt, s.repeat);
+                const spelled = [...word.replace(/[\u064B-\u065F\u0670]/g, '')].join(' ... ');
+                document.getElementById('letterDetail').innerHTML = `
+                    <div class="big">${char}</div>
+                    <h3>${word}</h3>
+                    <p>${ex}</p>
+                    <div class="row gap wrap" style="justify-content:center;margin-top:12px">
+                        <button class="btn-primary" onclick="Yusr.speak('${txt}')">🔊 اسمع تاني</button>
+                        <button class="btn-secondary" onclick="Yusr.speak('${word} ... حروفها: ${spelled}')">🔤 تهجئة الكلمة</button>
+                    </div>
+                `;
+                state.letters++;
+                addPoints(2, `حرف ${char}`);
+            }
+
+            function playEnLetter(char, lower, word, arWord) {
+                const s = state.settings;
+                const enPhrase = `${char}, as in ${word}`;
+                speak(enPhrase, s.repeat, 'en-US');
+                const spelledEn = [...word].join(' ... ');
+                document.getElementById('letterDetail').innerHTML = `
+                    <div class="big" dir="ltr">${char} ${lower}</div>
+                    <h3 dir="ltr">${word} <span class="muted">(${arWord})</span></h3>
+                    <div class="row gap wrap" style="justify-content:center;margin-top:12px">
+                        <button class="btn-primary" onclick="Yusr.speak('${enPhrase}', 1, 'en-US')">🔊 Listen Again</button>
+                        <button class="btn-secondary" onclick="Yusr.speak('${word} ... ${spelledEn}', 1, 'en-US')">🔤 Spell Word</button>
+                    </div>
+                `;
+                state.letters++;
+                addPoints(2, `English Letter ${char}`);
+            }
+
+            function switchNumberLang(lang, btn) {
+                currentNumberLang = lang;
+                document.getElementById('langArNumbersBtn')?.classList.toggle('active', lang === 'ar');
+                document.getElementById('langEnNumbersBtn')?.classList.toggle('active', lang === 'en');
+
+                const titleEl = document.getElementById('numbersPageTitle');
+                const descEl = document.getElementById('numbersPageDesc');
+                if (lang === 'en') {
+                    if (titleEl) titleEl.textContent = 'English Numbers (1–20) 🔢';
+                    if (descEl) descEl.textContent = 'Tap any number to hear its English pronunciation and Arabic meaning';
+                    renderEnNumbers();
+                } else {
+                    if (titleEl) titleEl.textContent = 'الأرقام العربية 🔢';
+                    if (descEl) descEl.textContent = 'من 1 لـ 20 بالعربي المشكّل والإنجليزي';
+                    renderNumbers();
+                }
+            }
+
+            function renderNumbers() {
+                const grid = document.getElementById('numbersGrid');
+                grid.innerHTML = NUMBERS.map(n => `
+                    <button class="number-card" onclick="Yusr.playNumber(${n.n},'${n.ar}','${n.en}')">
+                        <span class="big">${n.n}</span>
+                        <b>${n.ar}</b>
+                        <small>${n.en}</small>
+                        <span class="chip">🔊</span>
+                    </button>
+                `).join('');
+            }
+
+            function renderEnNumbers() {
+                const grid = document.getElementById('numbersGrid');
+                grid.innerHTML = NUMBERS.map(n => `
+                    <button class="number-card" onclick="Yusr.playEnNumber(${n.n},'${n.en}','${n.ar}')">
+                        <span class="big" dir="ltr">${n.n}</span>
+                        <b dir="ltr">${n.en}</b>
+                        <small class="muted">${n.ar}</small>
+                        <span class="chip">🔊</span>
+                    </button>
+                `).join('');
+            }
+
+            function playNumber(n, ar, en) {
+                speak(`الرَّقْمُ ${n}، ${ar}، بِالإِنْجِلِيزِيَّةِ ${en}`, state.settings.repeat);
+                state.numbers++;
+                addPoints(2, `رقم ${n}`);
+            }
+
+            function playEnNumber(n, en, ar) {
+                speak(`Number ${n}, ${en}`, state.settings.repeat, 'en-US');
+                state.numbers++;
+                addPoints(2, `English Number ${n} (${ar})`);
+            }
+
+            function renderActivityTabs() {
+                const tabs = document.getElementById('activityTabs');
+                const labels = {
+                    animals: '🦁 حيوانات', birds: '🦅 طيور', plants: '🌿 نباتات',
+                    space: '🪐 فضاء', body: '🫀 جسمي', senses: '👁️ حواس', limbs: '🦶 أطراف'
+                };
+                tabs.innerHTML = Object.keys(ACTIVITIES).map(k => `
+                    <button class="chip ${k === 'animals' ? 'active' : ''}" onclick="Yusr.renderActivities('${k}',this)">${labels[k]}</button>
+                `).join('');
+            }
+
+            function renderActivities(cat, btn) {
+                if (btn) {
+                    document.querySelectorAll('#activityTabs .chip').forEach(c => c.classList.remove('active'));
+                    btn.classList.add('active');
+                }
+                const grid = document.getElementById('activitiesGrid');
+                grid.innerHTML = ACTIVITIES[cat].map(a => `
+                    <button class="activity-card" onclick="Yusr.playActivity('${a.name}','${a.desc}')">
+                        <span class="emoji">${a.emoji}</span>
+                        <b>${a.name}</b>
+                        <small class="muted">${a.desc}</small>
+                        <span class="chip">🔊</span>
+                    </button>
+                `).join('');
+            }
+
+            function playActivity(name, desc) {
+                speak(`${name}، ${desc}`, state.settings.repeat);
+                state.activities++;
+                addPoints(3, `نشاط ${name}`);
+            }
+
+            /* ============ [JS-06] احتفال البلالين + العب مع يُسر + الألعاب الأربعة ============ */
+            let playCategory = null;
+            let playRoundScore = 0;
+            let currentTargetKey = '';
+            let currentPromptSpeech = '';
+            let currentPromptLang = null;
+
+            let gameLang = 'ar';
+            let currentGameMode = 'listen';
+            let gameScore = 0;
+            let memCards = [];
+            let memFirst = null;
+            let memLock = false;
+
+            function shuffle(arr) {
+                return [...arr].sort(() => Math.random() - 0.5);
+            }
+
+            function playWinChime() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.09);
+                        gain.gain.setValueAtTime(0.14, ctx.currentTime + idx * 0.09);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.09 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(ctx.currentTime + idx * 0.09);
+                        osc.stop(ctx.currentTime + idx * 0.09 + 0.36);
+                    });
+                } catch (e) {}
+            }
+
+            function launchBalloons() {
+                const stage = document.getElementById('balloonStage');
+                if (!stage) return;
+                playWinChime();
+
+                const colors = ['#FF5252', '#FF9800', '#FFD740', '#4CAF50', '#29B6F6', '#AB47BC', '#EC407A'];
+                const icons = ['⭐', '🎉', '✨', '🎈', '🌟'];
+
+                for (let i = 0; i < 16; i++) {
+                    const b = document.createElement('div');
+                    b.className = 'balloon-item';
+                    const leftPct = Math.floor(Math.random() * 90) + 4;
+                    const color = colors[i % colors.length];
+                    const size = Math.floor(Math.random() * 20) + 48;
+                    const dur = (Math.random() * 1.1 + 2.1).toFixed(2) + 's';
+                    const sway = (Math.random() * 44 - 22).toFixed(0) + 'px';
+                    const delay = (Math.random() * 0.35).toFixed(2) + 's';
+
+                    b.style.left = leftPct + '%';
+                    b.style.setProperty('--b-color', color);
+                    b.style.setProperty('--size', size + 'px');
+                    b.style.setProperty('--dur', dur);
+                    b.style.setProperty('--sway', sway);
+                    b.style.animationDelay = delay;
+
+                    b.innerHTML = `<div class="balloon-body">${icons[i % icons.length]}</div><div class="balloon-string"></div>`;
+                    stage.appendChild(b);
+                    setTimeout(() => b.remove(), 3600);
+                }
+
+                for (let j = 0; j < 8; j++) {
+                    const sp = document.createElement('div');
+                    sp.className = 'confetti-spark';
+                    sp.textContent = icons[j % icons.length];
+                    sp.style.left = (15 + Math.random() * 70) + '%';
+                    sp.style.top = (35 + Math.random() * 35) + '%';
+                    stage.appendChild(sp);
+                    setTimeout(() => sp.remove(), 1500);
+                }
+            }
+
+            /* --- العب مع يُسر --- */
+            function renderPlayHub(silent = false) {
+                playCategory = null;
+                currentPromptLang = null;
+                const container = document.getElementById('playWithYusrContainer');
+                if (!container) return;
+
+                const promptHeadline = state.settings.dialect === 'kw'
+                    ? 'شِنُو تَحِبُّ تَلْعَبُ فِيه؟'
+                    : 'تحب تلعب في إيه؟';
+
+                container.innerHTML = `
+                    <div class="play-hub-card">
+                        <div style="font-size:3.2rem;margin-bottom:6px">🤖🎈</div>
+                        <h3 class="play-hub-title">${promptHeadline}</h3>
+                        <p class="play-hub-sub">اختار القسم (عربي أو إنجليزي)، ويُسر هيقولك الاسم وانت تضغط عليه!</p>
+                        <div class="play-category-grid">
+                            <button class="play-cat-btn" onclick="Yusr.enterPlayRoom('letters')">
+                                <span class="cat-icon">🔤</span>
+                                <span class="cat-name">الحروف العربية</span>
+                                <span class="cat-desc">اسمع اسم الحرف واضغط عليه</span>
+                            </button>
+                            <button class="play-cat-btn" onclick="Yusr.enterPlayRoom('numbers')">
+                                <span class="cat-icon">🔢</span>
+                                <span class="cat-name">الأرقام العربية</span>
+                                <span class="cat-desc">اسمع الرقم واضغط عليه</span>
+                            </button>
+                            <button class="play-cat-btn" onclick="Yusr.enterPlayRoom('animals')">
+                                <span class="cat-icon">🦁</span>
+                                <span class="cat-name">الحيوانات</span>
+                                <span class="cat-desc">اسمع اسم الحيوان واضغط عليه</span>
+                            </button>
+                            <button class="play-cat-btn" onclick="Yusr.enterPlayRoom('en_letters')">
+                                <span class="cat-icon">🅰️</span>
+                                <span class="cat-name">English Letters</span>
+                                <span class="cat-desc">Listen to the letter and tap it</span>
+                            </button>
+                            <button class="play-cat-btn" onclick="Yusr.enterPlayRoom('en_numbers')">
+                                <span class="cat-icon">🔟</span>
+                                <span class="cat-name">English Numbers</span>
+                                <span class="cat-desc">Listen to the number and tap it</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                if (!silent) speak(promptHeadline);
+            }
+
+            function enterPlayRoom(category) {
+                playCategory = category;
+                playRoundScore = 0;
+                nextPlayRound();
+            }
+
+            function nextPlayRound() {
+                const container = document.getElementById('playWithYusrContainer');
+                if (!container || !playCategory) return;
+
+                let roomTitle = '';
+                let promptDisplay = '';
+                let optionsHTML = '';
+                currentPromptLang = null;
+
+                if (playCategory === 'letters') {
+                    roomTitle = '🔤 لعبة الحروف العربية مع يُسر';
+                    const pool = shuffle(LETTERS).slice(0, 6);
+                    const target = pool[Math.floor(Math.random() * pool.length)];
+                    currentTargetKey = target.char;
+                    currentPromptSpeech = `اضغط على ${target.name}`;
+                    promptDisplay = `يُسر بيقولك: اضغط على <b>${target.name}</b>`;
+
+                    optionsHTML = pool.map(item => `
+                        <button class="choice-tile" onclick="Yusr.handlePlayChoice(this, '${item.char}')">
+                            <span class="tile-big">${item.char}</span>
+                            <span class="tile-label">${item.word}</span>
+                        </button>
+                    `).join('');
+                } else if (playCategory === 'numbers') {
+                    roomTitle = '🔢 لعبة الأرقام العربية مع يُسر';
+                    const pool = shuffle(NUMBERS).slice(0, 6);
+                    const target = pool[Math.floor(Math.random() * pool.length)];
+                    currentTargetKey = String(target.n);
+                    currentPromptSpeech = `اضغط على رَقْمِ ${target.ar}`;
+                    promptDisplay = `يُسر بيقولك: اضغط على رَقْمِ <b>${target.ar}</b>`;
+
+                    optionsHTML = pool.map(item => `
+                        <button class="choice-tile" onclick="Yusr.handlePlayChoice(this, '${item.n}')">
+                            <span class="tile-big" style="color:var(--green)">${item.n}</span>
+                            <span class="tile-label">${item.ar}</span>
+                        </button>
+                    `).join('');
+                } else if (playCategory === 'animals') {
+                    roomTitle = '🦁 لعبة الحيوانات مع يُسر';
+                    const pool = shuffle(ACTIVITIES.animals).slice(0, 6);
+                    const target = pool[Math.floor(Math.random() * pool.length)];
+                    currentTargetKey = target.name;
+                    currentPromptSpeech = `اضغط على صُورَةِ ${target.name}`;
+                    promptDisplay = `يُسر بيقولك: اضغط على <b>${target.name}</b>`;
+
+                    optionsHTML = pool.map(item => `
+                        <button class="choice-tile" onclick="Yusr.handlePlayChoice(this, '${item.name}')">
+                            <span class="tile-big">${item.emoji}</span>
+                            <span class="tile-label">${item.name}</span>
+                        </button>
+                    `).join('');
+                } else if (playCategory === 'en_letters') {
+                    roomTitle = '🅰️ English Letters with Yusr';
+                    const pool = shuffle(EN_LETTERS).slice(0, 6);
+                    const target = pool[Math.floor(Math.random() * pool.length)];
+                    currentTargetKey = target.char;
+                    currentPromptLang = 'en-US';
+                    currentPromptSpeech = `Tap ${target.name}`;
+                    promptDisplay = `Yusr says: Tap <b dir="ltr">${target.name}</b>`;
+
+                    optionsHTML = pool.map(item => `
+                        <button class="choice-tile" onclick="Yusr.handlePlayChoice(this, '${item.char}')">
+                            <span class="tile-big" dir="ltr">${item.char} ${item.lower}</span>
+                            <span class="tile-label" dir="ltr">${item.word}</span>
+                        </button>
+                    `).join('');
+                } else if (playCategory === 'en_numbers') {
+                    roomTitle = '🔟 English Numbers with Yusr';
+                    const pool = shuffle(NUMBERS).slice(0, 6);
+                    const target = pool[Math.floor(Math.random() * pool.length)];
+                    currentTargetKey = String(target.n);
+                    currentPromptLang = 'en-US';
+                    currentPromptSpeech = `Tap number ${target.en}`;
+                    promptDisplay = `Yusr says: Tap number <b dir="ltr">${target.en} (${target.n})</b>`;
+
+                    optionsHTML = pool.map(item => `
+                        <button class="choice-tile" onclick="Yusr.handlePlayChoice(this, '${item.n}')">
+                            <span class="tile-big" style="color:var(--green)" dir="ltr">${item.n}</span>
+                            <span class="tile-label" dir="ltr">${item.en}</span>
+                        </button>
+                    `).join('');
+                }
+
+                container.innerHTML = `
+                    <div class="play-arena">
+                        <div class="arena-top">
+                            <button class="btn-ghost" onclick="Yusr.renderPlayHub()">🔙 تغيير القسم</button>
+                            <div class="arena-stats">
+                                <span class="game-badge">${roomTitle}</span>
+                                <span class="game-badge">🎈 نجوم الجولة: ${playRoundScore}</span>
+                            </div>
+                        </div>
+                        <div class="yusr-prompt-box">
+                            <div class="yusr-prompt-text">🎧 ${promptDisplay}</div>
+                            <button class="btn-primary" onclick="Yusr.repeatPlayPrompt()">🔊 اسمع يُسر تاني</button>
+                        </div>
+                        <div class="arena-choices cols-3">
+                            ${optionsHTML}
+                        </div>
+                        <div id="arenaFeedback" class="arena-feedback"></div>
+                    </div>
+                `;
+
+                speak(currentPromptSpeech, 1, currentPromptLang);
+            }
+
+            function repeatPlayPrompt() {
+                if (currentPromptSpeech) speak(currentPromptSpeech, 1, currentPromptLang);
+            }
+
+            function handlePlayChoice(btn, chosenKey) {
+                const fb = document.getElementById('arenaFeedback');
+                const allTiles = document.querySelectorAll('#playWithYusrContainer .choice-tile');
+
+                if (chosenKey === currentTargetKey) {
+                    allTiles.forEach(t => t.disabled = true);
+                    btn.classList.add('correct');
+                    playRoundScore += 1;
+                    state.activities += 1;
+
+                    launchBalloons();
+
+                    const isEn = playCategory && playCategory.startsWith('en_');
+                    const praise = isEn
+                        ? 'Great job! Correct answer! 🎈🎉'
+                        : (state.settings.dialect === 'kw'
+                            ? 'بْرَافُو عَلَيْكَ! إِجَابَةٌ صَحِيحَةٌ 🎈🎉'
+                            : 'برافو عليك! إجابة صحيحة 🎈🎉');
+
+                    if (fb) {
+                        fb.textContent = praise;
+                        fb.style.color = 'var(--green)';
+                    }
+                    speak(praise, 1, isEn ? 'en-US' : null);
+
+                    const labelsMap = {
+                        letters: 'حروف عربية',
+                        numbers: 'أرقام عربية',
+                        animals: 'حيوانات',
+                        en_letters: 'English Letters',
+                        en_numbers: 'English Numbers'
+                    };
+                    addPoints(5, `العب مع يُسر (${labelsMap[playCategory] || playCategory})`);
+
+                    setTimeout(nextPlayRound, 1850);
+                } else {
+                    btn.classList.add('wrong');
+                    btn.disabled = true;
+                    state.wrongAttempts += 1;
+                    save();
+
+                    const isEn = playCategory && playCategory.startsWith('en_');
+                    const retry = isEn
+                        ? 'Try again! 😊'
+                        : (state.settings.dialect === 'kw'
+                            ? 'حَاوِلْ مَرَّةً ثَانِيَةً 😊'
+                            : 'حاول مرة تانية 😊');
+
+                    if (fb) {
+                        fb.textContent = retry;
+                        fb.style.color = '#C62828';
+                    }
+                    speak(retry, 1, isEn ? 'en-US' : null);
+                }
+            }
+
+            /* --- الألعاب الأربعة (عربي وإنجليزي) --- */
+            function setGameLang(lang, btn) {
+                gameLang = lang;
+                document.getElementById('gameLangAr')?.classList.toggle('active', lang === 'ar');
+                document.getElementById('gameLangEn')?.classList.toggle('active', lang === 'en');
+                if (btn) {}
+                nextRound();
+            }
+
+            function startGame(mode, btn) {
+                currentGameMode = mode;
+                if (btn) {
+                    document.querySelectorAll('#gameTabs .chip').forEach(c => c.classList.remove('active'));
+                    btn.classList.add('active');
+                }
+                nextRound();
+            }
+
+            function nextRound() {
+                const box = document.getElementById('gameArea');
+                if (!box) return;
+                const isEn = gameLang === 'en';
+
+                if (currentGameMode === 'listen') {
+                    if (isEn) {
+                        const pool = shuffle(EN_LETTERS).slice(0, 4);
+                        const target = pool[Math.floor(Math.random() * pool.length)];
+                        box.innerHTML = `
+                            <div class="game-top">
+                                <span class="game-badge">🎧 Listen & Choose (English)</span>
+                                <span class="game-badge">⭐ نقاط الجولة: ${gameScore}</span>
+                            </div>
+                            <div class="game-prompt" dir="ltr">Listen and choose: <b>${target.word}</b></div>
+                            <button class="btn-secondary" onclick="Yusr.speak('${target.word}', 1, 'en-US')">🔊 Listen Again</button>
+                            <div class="game-options">
+                                ${pool.map(item => `<button class="game-opt-btn" dir="ltr" onclick="Yusr.checkAnswer(this, '${item.char}', '${target.char}', 'Listen & Choose EN')">${item.char} — ${item.word}</button>`).join('')}
+                            </div>
+                            <div id="gameFeedback" class="game-feedback"></div>
+                        `;
+                        speak(target.word, 1, 'en-US');
+                    } else {
+                        const pool = shuffle(ACTIVITIES.animals).slice(0, 4);
+                        const target = pool[Math.floor(Math.random() * pool.length)];
+                        const promptMsg = state.settings.dialect === 'kw'
+                            ? `اسْتَمِعْ وَاخْتَرْ: ${target.name}`
+                            : `اسمع واختار: ${target.name}`;
+
+                        box.innerHTML = `
+                            <div class="game-top">
+                                <span class="game-badge">🎧 لعبة اسمع واختار</span>
+                                <span class="game-badge">⭐ نقاط الجولة: ${gameScore}</span>
+                            </div>
+                            <div class="game-prompt">${promptMsg}</div>
+                            <button class="btn-secondary" onclick="Yusr.speak('${target.name}')">🔊 أَعِدِ الصَّوْتَ</button>
+                            <div class="game-options">
+                                ${pool.map(item => `<button class="game-opt-btn" onclick="Yusr.checkAnswer(this, '${item.name}', '${target.name}', 'لعبة اسمع واختار')">${item.emoji} ${item.name}</button>`).join('')}
+                            </div>
+                            <div id="gameFeedback" class="game-feedback"></div>
+                        `;
+                        speak(target.name);
+                    }
+                } else if (currentGameMode === 'missing') {
+                    if (isEn) {
+                        const item = EN_MISSING_WORDS[Math.floor(Math.random() * EN_MISSING_WORDS.length)];
+                        const opts = shuffle(item.opts);
+                        box.innerHTML = `
+                            <div class="game-top">
+                                <span class="game-badge">✏️ Missing Letter (English)</span>
+                                <span class="game-badge">⭐ نقاط الجولة: ${gameScore}</span>
+                            </div>
+                            <div class="game-prompt">Choose the missing letter:</div>
+                            <div class="game-visual" dir="ltr">${item.emoji} ${item.display}</div>
+                            <button class="btn-secondary" onclick="Yusr.speak('${item.full}', 1, 'en-US')">🔊 Say Word</button>
+                            <div class="game-options">
+                                ${opts.map(ch => `<button class="game-opt-btn" dir="ltr" onclick="Yusr.checkAnswer(this, '${ch}', '${item.missing}', 'Missing Letter EN')">${ch}</button>`).join('')}
+                            </div>
+                            <div id="gameFeedback" class="game-feedback"></div>
+                        `;
+                    } else {
+                        const item = MISSING_WORDS[Math.floor(Math.random() * MISSING_WORDS.length)];
+                        const opts = shuffle(item.opts);
+
+                        box.innerHTML = `
+                            <div class="game-top">
+                                <span class="game-badge">✏️ كمل الحرف الناقص</span>
+                                <span class="game-badge">⭐ نقاط الجولة: ${gameScore}</span>
+                            </div>
+                            <div class="game-prompt">أَكْمِلِ الحَرْفَ النَّاقِصَ فِي الكَلِمَةِ:</div>
+                            <div class="game-visual">${item.emoji} <span dir="ltr">${item.display}</span></div>
+                            <button class="btn-secondary" onclick="Yusr.speak('${item.full}')">🔊 انْطُقِ الكَلِمَةَ</button>
+                            <div class="game-options">
+                                ${opts.map(ch => `<button class="game-opt-btn" onclick="Yusr.checkAnswer(this, '${ch}', '${item.missing}', 'لعبة الحرف الناقص')">${ch}</button>`).join('')}
+                            </div>
+                            <div id="gameFeedback" class="game-feedback"></div>
+                        `;
+                    }
+                } else if (currentGameMode === 'count') {
+                    const count = Math.floor(Math.random() * 8) + 1;
+                    const choices = new Set([count]);
+                    while (choices.size < 4) {
+                        choices.add(Math.floor(Math.random() * 10) + 1);
+                    }
+                    const opts = shuffle([...choices]);
+                    const icons = '🍎'.repeat(count);
+
+                    box.innerHTML = `
+                        <div class="game-top">
+                            <span class="game-badge">${isEn ? '🔢 Count & Pick (English)' : '🔢 عدّ واختر الرقم'}</span>
+                            <span class="game-badge">⭐ نقاط الجولة: ${gameScore}</span>
+                        </div>
+                        <div class="game-prompt">${isEn ? 'Count the apples and pick the number:' : 'عُدَّ التُّفَّاحَاتِ وَاخْتَرِ الرَّقْمَ الصَّحِيحَ:'}</div>
+                        <div class="game-visual">${icons}</div>
+                        <div class="game-options">
+                            ${opts.map(num => `<button class="game-opt-btn" onclick="Yusr.checkAnswer(this, '${num}', '${count}', '${isEn ? 'Count & Pick EN' : 'لعبة عد واختر'}')">${num}</button>`).join('')}
+                        </div>
+                        <div id="gameFeedback" class="game-feedback"></div>
+                    `;
+                } else if (currentGameMode === 'memory') {
+                    const deck = [];
+                    if (isEn) {
+                        const pairs = shuffle(EN_LETTERS).slice(0, 3);
+                        pairs.forEach((p, idx) => {
+                            deck.push({id: idx + '-c', pairId: idx, label: `${p.char} ${p.lower}`, speakTxt: p.word, lang: 'en-US', revealed: false, matched: false});
+                            deck.push({id: idx + '-w', pairId: idx, label: p.word, speakTxt: p.word, lang: 'en-US', revealed: false, matched: false});
+                        });
+                    } else {
+                        const pairs = shuffle(ACTIVITIES.animals).slice(0, 3);
+                        pairs.forEach((p, idx) => {
+                            deck.push({id: idx + '-e', pairId: idx, label: p.emoji, speakTxt: p.name, lang: null, revealed: false, matched: false});
+                            deck.push({id: idx + '-w', pairId: idx, label: p.name, speakTxt: p.name, lang: null, revealed: false, matched: false});
+                        });
+                    }
+                    memCards = shuffle(deck);
+                    memFirst = null;
+                    memLock = false;
+                    renderMemoryBoard();
+                }
+            }
+
+            function renderMemoryBoard() {
+                const box = document.getElementById('gameArea');
+                if (!box) return;
+                const isEn = gameLang === 'en';
+                box.innerHTML = `
+                    <div class="game-top">
+                        <span class="game-badge">${isEn ? '🃏 Memory Match (English)' : '🃏 مطابقة الذاكرة'}</span>
+                        <button class="btn-ghost" onclick="Yusr.startGame('memory')">🔄 جولة جديدة</button>
+                    </div>
+                    <div class="game-prompt">${isEn ? 'Match the letter with its word:' : 'طَابِقِ الصُّورَةَ مَعَ اسْمِهَا:'}</div>
+                    <div class="memory-grid">
+                        ${memCards.map((c, i) => `
+                            <button class="mem-card ${c.revealed ? 'revealed' : ''} ${c.matched ? 'matched' : ''}" onclick="Yusr.flipMemory(${i})">
+                                ${c.matched || c.revealed ? c.label : '❓'}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="gameFeedback" class="game-feedback"></div>
+                `;
+            }
+
+            function flipMemory(idx) {
+                if (memLock) return;
+                const card = memCards[idx];
+                if (!card || card.revealed || card.matched) return;
+
+                card.revealed = true;
+                speak(card.speakTxt, 1, card.lang || null);
+                renderMemoryBoard();
+
+                if (memFirst === null) {
+                    memFirst = idx;
+                } else {
+                    const firstCard = memCards[memFirst];
+                    if (firstCard.pairId === card.pairId) {
+                        firstCard.matched = true;
+                        card.matched = true;
+                        memFirst = null;
+                        gameScore += 5;
+                        state.activities++;
+                        launchBalloons();
+                        addPoints(5, 'مطابقة الذاكرة');
+                        renderMemoryBoard();
+                        const fb = document.getElementById('gameFeedback');
+                        if (memCards.every(c => c.matched)) {
+                            if (fb) fb.textContent = gameLang === 'en' ? 'Awesome! All pairs matched! 🎉' : 'أحسنت! أكملت كل الأزواج بنجاح 🎉';
+                            setTimeout(() => startGame('memory'), 1500);
+                        } else if (fb) {
+                            fb.textContent = gameLang === 'en' ? 'Great match! 🌟' : 'تطابق صحيح! 🌟';
+                        }
+                    } else {
+                        memLock = true;
+                        state.wrongAttempts += 1;
+                        save();
+                        const prevIdx = memFirst;
+                        memFirst = null;
+                        setTimeout(() => {
+                            memCards[prevIdx].revealed = false;
+                            card.revealed = false;
+                            memLock = false;
+                            renderMemoryBoard();
+                        }, 850);
+                    }
+                }
+            }
+
+            function checkAnswer(btn, chosen, correct, gameLabel) {
+                const fb = document.getElementById('gameFeedback');
+                const allBtns = document.querySelectorAll('#gameArea .game-opt-btn');
+                const isEn = gameLang === 'en';
+                if (chosen === correct) {
+                    allBtns.forEach(b => b.disabled = true);
+                    btn.classList.add('correct');
+                    gameScore += 5;
+                    launchBalloons();
+                    const praise = isEn
+                        ? 'Awesome! Correct answer! 🌟'
+                        : (state.settings.dialect === 'kw' ? 'مُمْتَازٌ! إِجَابَةٌ صَحِيحَةٌ 🌟' : 'ممتاز! إجابة صحيحة 🌟');
+                    if (fb) { fb.textContent = praise; fb.style.color = 'var(--green)'; }
+                    speak(praise, 1, isEn ? 'en-US' : null);
+                    state.activities++;
+                    addPoints(5, gameLabel);
+                    setTimeout(nextRound, 1350);
+                } else {
+                    btn.classList.add('wrong');
+                    btn.disabled = true;
+                    state.wrongAttempts += 1;
+                    save();
+                    const retry = isEn
+                        ? 'Try again! 😊'
+                        : (state.settings.dialect === 'kw' ? 'حَاوِلْ مَرَّةً أُخْرَى 😊' : 'حاول مرة تانية 😊');
+                    if (fb) { fb.textContent = retry; fb.style.color = '#C62828'; }
+                    speak(retry, 1, isEn ? 'en-US' : null);
+                }
+            }
+
+            /* ============ [JS-07] OCR ============ */
+            let ocrText = '';
+            async function handleOCRFile(input) {
+                const file = input.files?.[0];
+                if (!file) return;
+                const status = document.getElementById('ocrStatus');
+                const preview = document.getElementById('ocrPreview');
+                document.getElementById('ocrImg').src = URL.createObjectURL(file);
+                preview.hidden = false;
+                status.textContent = '⏳ جاري قراءة الصورة بالذكاء الاصطناعي...';
+                try {
+                    const blob = await compressImage(file);
+                    const worker = await Tesseract.createWorker('ara+eng', 1, {
+                        logger: m => {
+                            if (m.status === 'recognizing text') {
+                                status.textContent = `⏳ جاري التعرف على النص... ${Math.round(m.progress * 100)}%`;
+                            }
+                        }
+                    });
+                    const {data: {text}} = await worker.recognize(blob);
+                    await worker.terminate();
+                    ocrText = cleanOCRText(text);
+                    document.getElementById('ocrResult').textContent = ocrText || 'مفيش نص واضح في الصورة، جرّب صورة أوضح';
+                    status.textContent = ocrText ? '✅ تم استخراج النص بنجاح!' : '⚠️ الصورة مش واضحة';
+                    if (ocrText) {
+                        state.ocr++;
+                        addPoints(10, 'قراءة صورة بالذكاء الاصطناعي');
+                        speak(ocrText.slice(0, 220));
+                    }
+                } catch (e) {
+                    status.textContent = '❌ حصلت مشكلة، جرّب صورة تانية';
+                }
+            }
+
+            function compressImage(file) {
+                return new Promise((res, rej) => {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        const im = new Image();
+                        im.onload = () => {
+                            const max = 1200;
+                            let w = im.width, h = im.height;
+                            if (w > max) { h = Math.round(h * max / w); w = max; }
+                            const c = document.createElement('canvas');
+                            c.width = w; c.height = h;
+                            c.getContext('2d').drawImage(im, 0, 0, w, h);
+                            c.toBlob(b => res(b), 'image/jpeg', 0.85);
+                        };
+                        im.onerror = rej;
+                        im.src = e.target.result;
+                    };
+                    reader.onerror = rej;
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            function speakOCR() {
+                if (ocrText) speak(ocrText, state.settings.repeat);
+                else showToast('صوّر الأول');
+            }
+
+            function copyOCR() {
+                if (!ocrText) return;
+                navigator.clipboard?.writeText(ocrText).then(() => showToast('اتنسخ 📋'));
+            }
+
+            function clearOCR() {
+                stopSpeak();
+                ocrText = '';
+                document.getElementById('ocrResult').textContent = '';
+                document.getElementById('ocrPreview').hidden = true;
+                document.getElementById('ocrStatus').textContent = 'لسه مفيش صورة';
+                document.getElementById('ocrInput').value = '';
+            }
+
+            /* ============ [JS-08] اكتب واقرأ ============ */
+            function speakWrite() {
+                const v = document.getElementById('writeInput').value.trim();
+                if (!v) { showToast('اكتب حاجة الأول'); return; }
+                const rep = parseInt(document.getElementById('repeatWrite').value) || 1;
+                const isLatinOnly = /^[a-zA-Z0-9\s.,!?'"]+$/.test(v);
+                speak(v, rep, isLatinOnly ? 'en-US' : null);
+                addPoints(2, 'كتبت جملة');
+            }
+
+            function setWrite(t) {
+                document.getElementById('writeInput').value = t;
+                const isLatinOnly = /^[a-zA-Z0-9\s.,!?'"]+$/.test(t);
+                speak(t, 1, isLatinOnly ? 'en-US' : null);
+            }
+
+            function clearWrite() {
+                stopSpeak();
+                document.getElementById('writeInput').value = '';
+            }
+
+            /* ============ [JS-09] اسأل يُسر ============ */
+            function ask(e) {
+                e.preventDefault();
+                const inp = document.getElementById('askInput');
+                const q = inp.value.trim();
+                if (!q) return;
+                addMsg(q, 'user');
+                inp.value = '';
+                setTimeout(() => addMsg(answer(q), 'bot'), 350);
+            }
+
+            function quickAsk(q) {
+                document.getElementById('askInput').value = q;
+                document.querySelector('.chat-form').dispatchEvent(new Event('submit'));
+            }
+
+            function addMsg(text, who) {
+                const box = document.getElementById('chatBox');
+                const d = document.createElement('div');
+                d.className = 'msg ' + who;
+                d.textContent = text;
+                box.appendChild(d);
+                box.scrollTop = box.scrollHeight;
+                if (who === 'bot') speak(text);
+            }
+
+            function answer(q) {
+                const low = q.toLowerCase();
+                if (low.includes('انجليزي') || low.includes('english') || low.includes('abc')) {
+                    return 'تقدر تتعلم الحروف الإنجليزية (A–Z) والأرقام (1–20) في قسم الحروف والأرقام، أو تلعب بيهم في (العب مع يُسر 🎈) و(الألعاب 🎯)!';
+                }
+                if (q.includes('ألف')) return 'حَرْفُ الأَلِفِ شَكْلُهُ مِثْلُ العَصَا: ا، وَكَلِمَتُهُ أَسَدٌ 🦁. قُلْ وَرَائِي: أَ أَسَدٌ';
+                if (q.includes('ب') && q.includes('ت')) return 'انْظُرْ: البَاءُ تَحْتَهَا نُقْطَةٌ، وَالتَّاءُ فَوْقَهَا نُقْطَتَانِ، وَالثَّاءُ فَوْقَهَا ثَلَاثُ نِقَاطٍ.';
+                if (q.includes('العب') || q.includes('يسر')) return 'يَلَّا نَلْعَبْ سَوَا! اِضْغَطْ عَلَى قِسْمِ (العب مع يُسر 🎈) وَاخْتَرِ الحُرُوفَ أَوِ الأَرْقَامَ عَرَبِي أَوْ إِنْجِلِيزِي!';
+                if (q.includes('لعبة') || q.includes('نلعب')) return 'هَيَّا نَلْعَبْ! اِذْهَبْ إِلَى قِسْمِ الأَلْعَابِ 🎯 وَاخْتَرِ اللُّغَةَ وَاللُّعْبَةَ الَّتِي تُحِبُّهَا.';
+                if (q.includes('دسلكسيا') || q.includes('عسر')) return 'عُسْرُ القِرَاءَةِ يَعْنِي أَنَّ عَقْلَكَ يَتَعَلَّمُ بِطَرِيقَةٍ بَصَرِيَّةٍ وَسَمْعِيَّةٍ مُمَيَّزَةٍ، وَيُسر هُنَا لِيُسَاعِدَكَ بِالصَّوْتِ وَالصُّورَةِ وَاللَّعِبِ.';
+                if (q.includes('واجب') || q.includes('مدرسة')) return 'صَوِّرِ الوَاجِبَ فِي صَفْحَةِ صَوِّرْ وَاقْرَأْ، وَسَأَقْرَأَهُ لَكَ بِهُدُوءٍ.';
+                return 'سُؤَالٌ جَمِيلٌ! جَرِّبِ السُّؤَالَ عَنْ حَرْفٍ عَرَبِي أَوْ إِنْجِلِيزِي، أَوْ اِفْتَحْ قِسْمَ (العب مع يُسر 🎈) أَوِ (الألعاب 🎯) لِلتَّدْرِيبِ.';
+            }
+
+            /* ============ [JS-10] الإعدادات ============ */
+            function openSettings() {
+                const d = document.getElementById('settingsDrawer');
+                const o = document.getElementById('settingsOverlay');
+                d.classList.add('open');
+                d.setAttribute('aria-hidden', 'false');
+                o.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeSettings() {
+                const d = document.getElementById('settingsDrawer');
+                const o = document.getElementById('settingsOverlay');
+                d.classList.remove('open');
+                d.setAttribute('aria-hidden', 'true');
+                o.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+
+            function saveSettings() {
+                const s = state.settings;
+                s.dialect = document.querySelector('input[name="dialect"]:checked')?.value || 'eg';
+                s.speed = parseFloat(document.getElementById('speedRange').value);
+                s.pitch = parseFloat(document.getElementById('pitchRange').value);
+                s.repeat = parseInt(document.getElementById('repeatRange').value) || 1;
+                s.font = parseInt(document.getElementById('fontRange').value);
+                s.spacing = parseFloat(document.getElementById('spacingRange').value);
+                s.dyslexia = document.getElementById('dyslexiaFont').checked;
+                s.contrast = document.getElementById('highContrast').checked;
+                applySettings();
+                save();
+                closeSettings();
+                showToast('اتحفظت الإعدادات ✓');
+            }
+
+            function applySettings() {
+                const s = state.settings;
+                document.documentElement.style.setProperty('--font-size', s.font + 'px');
+                document.documentElement.style.setProperty('--letter-spacing', s.spacing + 'px');
+                document.body.classList.toggle('dyslexia-font', s.dyslexia);
+                document.body.classList.toggle('high-contrast', s.contrast);
+
+                const radio = document.querySelector(`input[name="dialect"][value="${s.dialect}"]`);
+                if (radio) radio.checked = true;
+                document.getElementById('speedRange').value = s.speed;
+                document.getElementById('pitchRange').value = s.pitch;
+                document.getElementById('repeatRange').value = s.repeat;
+                document.getElementById('fontRange').value = s.font;
+                document.getElementById('spacingRange').value = s.spacing;
+                document.getElementById('dyslexiaFont').checked = s.dyslexia;
+                document.getElementById('highContrast').checked = s.contrast;
+
+                document.getElementById('speedVal').textContent = s.speed + 'x';
+                document.getElementById('pitchVal').textContent = s.pitch;
+                document.getElementById('spacingVal').textContent = s.spacing + 'px';
+            }
+
+            /* ============ [JS-11] الترحيب والتقرير (بدون صوت في البداية) ============ */
+            function showWelcome() {
+                const w = document.getElementById('welcomeOverlay');
+                if (!w) return;
+                w.classList.add('show');
+            }
+
+            function closeWelcome() {
+                const w = document.getElementById('welcomeOverlay');
+                if (!w) return;
+                w.classList.remove('show');
+                stopSpeak();
+            }
+
+            function updateReportUI() {
+                document.getElementById('pointsVal').textContent = state.points;
+                const totalAttempts = state.activities + (state.wrongAttempts || 0);
+                const accuracy = totalAttempts > 0 ? Math.round((state.activities / totalAttempts) * 100) + '%' : '100%';
+
+                const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+                set('rPoints', state.points);
+                set('rLetters', state.letters);
+                set('rNumbers', state.numbers);
+                set('rActivities', state.activities);
+                set('rOCR', state.ocr);
+                set('rAccuracy', accuracy);
+
+                const list = document.getElementById('reportList');
+                if (list) {
+                    list.innerHTML = state.log.length
+                        ? state.log.map(l => `<li>${l.label} - <small>${l.time}</small></li>`).join('')
+                        : '<li>لسه مفيش نشاط، ابدأ اتعلم أو العب مع يُسر!</li>';
+                }
+            }
+
+            function copyReportSummary() {
+                const totalAttempts = state.activities + (state.wrongAttempts || 0);
+                const accuracy = totalAttempts > 0 ? Math.round((state.activities / totalAttempts) * 100) + '%' : '100%';
+                const summary = `تقرير نتائج منصة يُسر:\n⭐ النقاط: ${state.points}\n🔤 الحروف: ${state.letters}\n🔢 الأرقام: ${state.numbers}\n🎈 الإجابات والأنشطة: ${state.activities}\n🎯 دقة التمييز السمعي البصري: ${accuracy}\n📸 الصور المقروءة بـ AI OCR: ${state.ocr}`;
+                navigator.clipboard?.writeText(summary).then(() => showToast('تم نسخ ملخص التقرير 📋'));
+            }
+
+            function resetReport() {
+                if (confirm('متأكد عايز تصفّر التقرير؟')) {
+                    state = {points: 0, letters: 0, numbers: 0, activities: 0, wrongAttempts: 0, ocr: 0, today: 0, log: [], settings: state.settings};
+                    save();
+                    showToast('اتصفّر التقرير');
+                }
+            }
+
+            function showToast(msg) {
+                const t = document.getElementById('toast');
+                t.textContent = msg;
+                t.classList.add('show');
+                clearTimeout(t._h);
+                t._h = setTimeout(() => t.classList.remove('show'), 2500);
+            }
+
+            function init() {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.getVoices();
+                    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+                }
+                closeSettings();
+                setTimeout(showWelcome, 350);
+                renderLetters();
+                renderNumbers();
+                renderActivityTabs();
+                renderPlayHub(true);
+                applySettings();
+                updateReportUI();
+
+                document.getElementById('speedRange')?.addEventListener('input', e => document.getElementById('speedVal').textContent = e.target.value + 'x');
+                document.getElementById('pitchRange')?.addEventListener('input', e => document.getElementById('pitchVal').textContent = e.target.value);
+                document.getElementById('spacingRange')?.addEventListener('input', e => document.getElementById('spacingVal').textContent = e.target.value + 'px');
+                document.getElementById('ocrInput')?.addEventListener('change', e => handleOCRFile(e.target));
+                document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
+            }
+
+            document.addEventListener('DOMContentLoaded', init);
+
+            return {
+                go, switchLetterLang, filterLetters, renderEnLetters, filterEnLetters,
+                playLetter, playEnLetter, switchNumberLang, playNumber, playEnNumber,
+                renderActivities, playActivity,
+                renderPlayHub, enterPlayRoom, repeatPlayPrompt, handlePlayChoice,
+                setGameLang, startGame, flipMemory, checkAnswer,
+                speak, stopSpeak, speakOCR, copyOCR, clearOCR,
+                speakWrite, setWrite, clearWrite, ask, quickAsk, openSettings, closeSettings,
+                saveSettings, copyReportSummary, resetReport, showWelcome, closeWelcome
+            };
+        })();
+    </script>
+</body>
+</html>
